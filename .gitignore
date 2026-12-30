@@ -1,0 +1,51 @@
+# Build outputs & portable packages
+artifacts/
+**/bin/
+**/obj/
+**/build/
+**/out/
+*.nupkg
+
+# Android / Gradle local artifacts & machine-specific paths
+android-client/.gradle/
+android-client/.kotlin/
+android-client/local.properties
+*.apk
+*.aab
+*.ap_
+*.dex
+
+# Signing keys, certificates & secrets (NEVER commit these!)
+*.jks
+*.keystore
+*.secret
+*.pfx
+*.p12
+*.pem
+*.key
+keystore.properties
+signing/
+
+# Logs, backups & temporary files
+*.log
+*.log.old
+*.bak
+*.tmp
+*.swp
+*.dmp
+
+# IDE & OS metadata
+.vs/
+.idea/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+.vscode/
+Thumbs.db
+Desktop.ini
+.DS_Store
+
+# Local captured screenshots used during debugging
+*.png
+!docs/**/*.png

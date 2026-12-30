@@ -1,0 +1,33 @@
+; Template INF for signing Android Open Accessory (AOA 2.0) WinUSB binding on Windows 11.
+; NOT auto-installed. Production distribution requires a valid EV/WHCP catalog signature
+; (do NOT disable Secure Boot or enable test-signing).
+[Version]
+Signature   = "$WINDOWS NT$"
+Class       = USBDevice
+ClassGUID   = {88bae032-5a81-4fdd-a383-4592ba00d3cf}
+Provider    = %ProviderName%
+CatalogFile = dooscreen_aoa.cat
+DriverVer   = 12/27/2026,1.0.0.0
+
+[Manufacturer]
+%ProviderName% = Standard, NTamd64
+
+[Standard.NTamd64]
+%DeviceName% = USB_Install, USB\VID_18D1&PID_2D00
+%DeviceName% = USB_Install, USB\VID_18D1&PID_2D01
+%DeviceName% = USB_Install, USB\VID_18D1&PID_2D02
+%DeviceName% = USB_Install, USB\VID_18D1&PID_2D03
+%DeviceName% = USB_Install, USB\VID_18D1&PID_2D04
+%DeviceName% = USB_Install, USB\VID_18D1&PID_2D05
+
+[USB_Install]
+Include = winusb.inf
+Needs   = WINUSB.NT
+
+[USB_Install.Services]
+Include = winusb.inf
+Needs   = WINUSB.NT.Services
+
+[Strings]
+ProviderName = "DooScreen"
+DeviceName   = "DooScreen Android Open Accessory (WinUSB)"

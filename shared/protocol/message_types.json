@@ -1,0 +1,35 @@
+{
+  "protocol": "DSTP",
+  "magicAscii": "DSTP",
+  "magicHex": "44535450",
+  "version": 1,
+  "headerSizeBytes": 28,
+  "defaultLoopbackPort": 27183,
+  "maxControlPayloadBytes": 65536,
+  "maxVideoPayloadBytes": 4194304,
+  "maxPingPayloadBytes": 256,
+  "videoSubHeaderSizeBytes": 8,
+  "flags": {
+    "NONE": 0,
+    "KEYFRAME": 1,
+    "CODEC_CONFIG": 2,
+    "END_OF_STREAM": 4,
+    "REQUIRES_ACK": 8
+  },
+  "messageTypes": {
+    "HELLO": 1,
+    "DEVICE_INFO": 2,
+    "AUTH_STATUS": 3,
+    "CAPABILITIES": 4,
+    "START_DISPLAY": 5,
+    "STOP_DISPLAY": 6,
+    "DISPLAY_CONFIG": 7,
+    "VIDEO_CONFIG": 8,
+    "VIDEO_FRAME": 9,
+    "INPUT_EVENT": 10,
+    "PING": 11,
+    "PONG": 12,
+    "ERROR": 13,
+    "DISCONNECT": 14
+  }
+}
