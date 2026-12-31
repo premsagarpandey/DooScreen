@@ -317,26 +317,49 @@ public sealed class LoopbackSessionIntegrationTests
             ProtocolCodec.ReadFrameAsync(new MemoryStream(plain), 77, CancellationToken.None, cliCrypto).AsTask());
     }
 
+    private sealed class TempServerFixture : IDisposable
+    {
+        public string DirectoryPath { get; }
+        public OfflineLogger Logger { get; }
+        public PairingStore Store { get; }
+        public LoopbackSessionServer Server { get; }
+        public byte[]? PreSharedKey { get; }
+
+        public TempServerFixture(int port, string? pairedPeerId = null, string? pairedPeerLabel = null)
+        {
+            DirectoryPath = Path.Combine(Path.GetTempPath(), $"dooscreen-test-{Guid.NewGuid():N}");
+            Logger = new OfflineLogger(DirectoryPath);
+            Store = new PairingStore(Logger, Path.Combine(DirectoryPath, "paired.json"));
+            if (pairedPeerId is not null)
+            {
+                PreSharedKey = System.Security.Cryptography.RandomNumberGenerator.GetBytes(32);
+                Store.SavePeerKey(pairedPeerId, pairedPeerLabel ?? "Phone", PreSharedKey);
+            }
+            Server = new LoopbackSessionServer(Logger, port, pairingStore: Store);
+        }
+
+        public void Dispose()
+        {
+            Server.Dispose();
+            Logger.Dispose();
+            try { if (Directory.Exists(DirectoryPath)) Directory.Delete(DirectoryPath, recursive: true); } catch { }
+        }
+    }
+
     [Fact]
     public async Task LoopbackServer_AutoResumesPairedDevice_AndPingPongsEncrypted()
     {
-        int port = 39183;
-        string dir = Path.Combine(Path.GetTempPath(), $"dooscreen-test-{Guid.NewGuid():N}");
-        using var logger = new OfflineLogger(dir);
-        var store = new PairingStore(logger, Path.Combine(dir, "paired.json"));
-        byte[] preShared = System.Security.Cryptography.RandomNumberGenerator.GetBytes(32);
-        store.SavePeerKey("phone-paired-1", "iQOO Z10x", preShared);
-
-        using var server = new LoopbackSessionServer(logger, port, pairingStore: store);
+        const int port = 39183;
+        using var fx = new TempServerFixture(port, "phone-paired-1", "iQOO Z10x");
         var handshaked = new TaskCompletionSource<ConnectedClientInfo>(TaskCreationOptions.RunContinuationsAsynchronously);
-        server.ClientHandshaked += info => handshaked.TrySetResult(info);
-        server.Start();
+        fx.Server.ClientHandshaked += info => handshaked.TrySetResult(info);
+        fx.Server.Start();
 
         using var client = new TcpClient();
         await client.ConnectAsync(IPAddress.Loopback, port);
         using var stream = client.GetStream();
 
-        var (crypto, sid, _, _) = await CompleteClientEncryptedHandshakeAsync(stream, "phone-paired-1", preShared);
+        var (crypto, sid, _, _) = await CompleteClientEncryptedHandshakeAsync(stream, "phone-paired-1", fx.PreSharedKey);
         using var cryptoOwner = crypto;
 
         await stream.WriteAsync(ProtocolCodec.EncodeJson(
@@ -355,9 +378,9 @@ public sealed class LoopbackSessionIntegrationTests
         {
             for (int i = 0; i < 60; i++)
             {
-                server.TryEnqueueVideoFrame(964, 432, FrameFlags.None, dummyAnnexB, i * 16_666L);
+                fx.Server.TryEnqueueVideoFrame(964, 432, FrameFlags.None, dummyAnnexB, i * 16_666L);
                 if (i % 5 == 0)
-                    _ = server.SendStopDisplayAsync("noop-ping"); // control queue jumps ahead of video queue!
+                    _ = fx.Server.SendStopDisplayAsync("noop-ping"); // control queue jumps ahead of video queue!
             }
         });
         await floodTask;
@@ -381,15 +404,12 @@ public sealed class LoopbackSessionIntegrationTests
     [Fact]
     public async Task LoopbackServer_RequiresSasPairing_ForUnpairedDevice_AndCommitsKey()
     {
-        int port = 39186;
-        string dir = Path.Combine(Path.GetTempPath(), $"dooscreen-test-{Guid.NewGuid():N}");
-        using var logger = new OfflineLogger(dir);
-        var store = new PairingStore(logger, Path.Combine(dir, "paired.json"));
-        using var server = new LoopbackSessionServer(logger, port, pairingStore: store);
+        const int port = 39186;
+        using var fx = new TempServerFixture(port);
 
         var sasTcs = new TaskCompletionSource<string>(TaskCreationOptions.RunContinuationsAsynchronously);
-        server.PairingRequired += (_, code) => sasTcs.TrySetResult(code);
-        server.Start();
+        fx.Server.PairingRequired += (_, code) => sasTcs.TrySetResult(code);
+        fx.Server.Start();
 
         using var client = new TcpClient();
         await client.ConnectAsync(IPAddress.Loopback, port);
@@ -400,10 +420,10 @@ public sealed class LoopbackSessionIntegrationTests
 
         string hostSas = await sasTcs.Task.WaitAsync(TimeSpan.FromSeconds(5));
         Assert.Equal(clientSas, hostSas);
-        Assert.False(server.IsClientConnected); // Still blocked until both approve!
+        Assert.False(fx.Server.IsClientConnected); // Still blocked until both approve!
 
         // Both sides approve matching 6-digit code
-        server.ApprovePendingPairing();
+        fx.Server.ApprovePendingPairing();
         await stream.WriteAsync(ProtocolCodec.EncodeJson(MessageType.PairConfirm, sid, 3, 0, new PairConfirmMessage(true), FrameFlags.None, crypto));
 
         bool gotCommit = false;
@@ -419,25 +439,23 @@ public sealed class LoopbackSessionIntegrationTests
             }
         }
         Assert.True(gotCommit);
-        Assert.True(server.IsClientConnected);
-        Assert.Equal(1, store.PeerCount);
+        Assert.True(fx.Server.IsClientConnected);
+        Assert.Equal(1, fx.Store.PeerCount);
     }
 
     [Fact]
     public async Task LoopbackServer_ClosesSession_IfNonHelloSentBeforeHello()
     {
-        int port = 39184;
-        string dir = Path.Combine(Path.GetTempPath(), $"dooscreen-test-{Guid.NewGuid():N}");
-        using var logger = new OfflineLogger(dir);
-        using var server = new LoopbackSessionServer(logger, port, pairingStore: new PairingStore(logger, Path.Combine(dir, "paired.json")));
+        const int port = 39184;
+        using var fx = new TempServerFixture(port);
         string? disconnectReason = null;
         var disconnected = new TaskCompletionSource<string>(TaskCreationOptions.RunContinuationsAsynchronously);
-        server.ClientDisconnected += r =>
+        fx.Server.ClientDisconnected += r =>
         {
             disconnectReason = r;
             disconnected.TrySetResult(r);
         };
-        server.Start();
+        fx.Server.Start();
 
         using var client = new TcpClient();
         await client.ConnectAsync(IPAddress.Loopback, port);
@@ -457,22 +475,16 @@ public sealed class LoopbackSessionIntegrationTests
     [Fact]
     public async Task LoopbackServer_RejectsSecondClient_WhileSessionActive()
     {
-        int port = 39185;
-        string dir = Path.Combine(Path.GetTempPath(), $"dooscreen-test-{Guid.NewGuid():N}");
-        using var logger = new OfflineLogger(dir);
-        var store = new PairingStore(logger, Path.Combine(dir, "paired.json"));
-        byte[] preShared = System.Security.Cryptography.RandomNumberGenerator.GetBytes(32);
-        store.SavePeerKey("legit-phone", "Phone", preShared);
-
-        using var server = new LoopbackSessionServer(logger, port, pairingStore: store);
+        const int port = 39185;
+        using var fx = new TempServerFixture(port, "legit-phone", "Phone");
         var handshaked = new TaskCompletionSource<ConnectedClientInfo>(TaskCreationOptions.RunContinuationsAsynchronously);
-        server.ClientHandshaked += info => handshaked.TrySetResult(info);
-        server.Start();
+        fx.Server.ClientHandshaked += info => handshaked.TrySetResult(info);
+        fx.Server.Start();
 
         using var first = new TcpClient();
         await first.ConnectAsync(IPAddress.Loopback, port);
         using var s1 = first.GetStream();
-        var (crypto, sid, _, _) = await CompleteClientEncryptedHandshakeAsync(s1, "legit-phone", preShared);
+        var (crypto, sid, _, _) = await CompleteClientEncryptedHandshakeAsync(s1, "legit-phone", fx.PreSharedKey);
         using var _ = crypto;
         await s1.WriteAsync(ProtocolCodec.EncodeJson(MessageType.DeviceInfo, sid, 3, 0, new DeviceInfoMessage(
             "Phone", "Test", "M1", "16", "arm64-v8a", "USB", 2400, 1080, 60, 400, new[] { "c2.avc" }), FrameFlags.None, crypto));
@@ -484,34 +496,28 @@ public sealed class LoopbackSessionIntegrationTests
         s2.ReadTimeout = 2000;
         var secondFrame = await ProtocolCodec.ReadFrameAsync(s2, null, CancellationToken.None);
         Assert.Null(secondFrame); // Server closes rogue concurrent connection without interrupting first!
-        Assert.True(server.IsClientConnected);
+        Assert.True(fx.Server.IsClientConnected);
     }
 
     [Fact]
     public async Task LoopbackServer_SendDisconnectAndFlush_DeliversEncryptedHostAppClosed()
     {
-        int port = 39187;
-        string dir = Path.Combine(Path.GetTempPath(), $"dooscreen-test-{Guid.NewGuid():N}");
-        using var logger = new OfflineLogger(dir);
-        var store = new PairingStore(logger, Path.Combine(dir, "paired.json"));
-        byte[] preShared = System.Security.Cryptography.RandomNumberGenerator.GetBytes(32);
-        store.SavePeerKey("phone-close-1", "Phone", preShared);
-
-        using var server = new LoopbackSessionServer(logger, port, pairingStore: store);
+        const int port = 39187;
+        using var fx = new TempServerFixture(port, "phone-close-1", "Phone");
         var handshaked = new TaskCompletionSource<ConnectedClientInfo>(TaskCreationOptions.RunContinuationsAsynchronously);
-        server.ClientHandshaked += info => handshaked.TrySetResult(info);
-        server.Start();
+        fx.Server.ClientHandshaked += info => handshaked.TrySetResult(info);
+        fx.Server.Start();
 
         using var client = new TcpClient();
         await client.ConnectAsync(IPAddress.Loopback, port);
         using var stream = client.GetStream();
-        var (crypto, sid, _, _) = await CompleteClientEncryptedHandshakeAsync(stream, "phone-close-1", preShared);
+        var (crypto, sid, _, _) = await CompleteClientEncryptedHandshakeAsync(stream, "phone-close-1", fx.PreSharedKey);
         using var cryptoOwner = crypto;
         await stream.WriteAsync(ProtocolCodec.EncodeJson(MessageType.DeviceInfo, sid, 3, 0, new DeviceInfoMessage(
             "Phone", "Test", "M1", "16", "arm64-v8a", "USB", 2400, 1080, 60, 400, new[] { "c2.avc" }), FrameFlags.None, crypto));
         await handshaked.Task.WaitAsync(TimeSpan.FromSeconds(5));
 
-        server.SendDisconnectAndFlush("HOST_APP_CLOSED", 300);
+        fx.Server.SendDisconnectAndFlush("HOST_APP_CLOSED", 300);
 
         bool gotHostClosed = false;
         var deadline = DateTime.UtcNow.AddSeconds(3);

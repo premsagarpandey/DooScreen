@@ -106,6 +106,7 @@ class UsbSessionClient(
     )
 
     private val tag = "DooScreenUSB"
+    private val secureRandom = SecureRandom()
     @Volatile private var activeSendQueue: ArrayBlockingQueue<OutgoingFrame>? = null
     private val seq = AtomicLong(0)
     private val lastKeyframeReqNs = AtomicLong(0L)
@@ -363,14 +364,7 @@ class UsbSessionClient(
         val localQueue = ArrayBlockingQueue<OutgoingFrame>(64)
         activeSendQueue = localQueue
         seq.set(0)
-        sessionId = 0L
-        sessionCrypto = null
-        isAuthenticated = false
-        localPairApproved = false
-        remotePairApproved = false
-        pendingHostId = ""
-        pendingHostLabel = ""
-        savedHostKey = null
+        resetSessionState()
         lastKeyframeReqNs.set(0L)
 
         val writerJob = scope.launch(Dispatchers.IO) {
@@ -507,13 +501,11 @@ class UsbSessionClient(
                 val proofHex = obj.optString("proofHex", "")
                 val hostKey = savedHostKey
                 val crypto = sessionCrypto ?: return
-                if (hostKey != null && crypto.verifyPairingProofHex(hostKey, "host", proofHex)) {
-                    hostKey.fill(0)
-                    savedHostKey = null
+                val valid = hostKey != null && crypto.verifyPairingProofHex(hostKey, "host", proofHex)
+                clearSavedHostKey()
+                if (valid) {
                     completeAuthentication()
                 } else {
-                    hostKey?.fill(0)
-                    savedHostKey = null
                     onEvent(SessionEvent.PairingRequired(pendingHostLabel, crypto.sasCode))
                 }
             }
@@ -522,7 +514,7 @@ class UsbSessionClient(
                 val accepted = JSONObject(payload.toString(Charsets.UTF_8)).optBoolean("accepted", false)
                 if (!accepted) {
                     onEvent(SessionEvent.Disconnected("Laptop rejected pairing."))
-                    closeSocket()
+                    closeActiveTransport()
                     return
                 }
                 remotePairApproved = true
@@ -625,18 +617,16 @@ class UsbSessionClient(
                     aoaJob?.cancel()
                     closeTetherServer()
                     onEvent(SessionEvent.HostAppClosed)
-                    closeSocket()
+                    closeActiveTransport()
                 } else {
                     onEvent(SessionEvent.Disconnected(reason))
-                    closeSocket()
+                    closeActiveTransport()
                 }
             }
 
             else -> Log.d(tag, "Ignored message type: $type")
         }
     }
-
-    private val secureRandom = SecureRandom()
 
     private fun sendClientHello(pubSpkiB64: String, clientNonceB64: String, clientId: String) {
         val nonceBytes = ByteArray(8)
@@ -740,20 +730,26 @@ class UsbSessionClient(
         tetherServer = null
     }
 
-    private fun closeSocket() = closeActiveTransport()
+    private fun clearSavedHostKey() {
+        savedHostKey?.fill(0)
+        savedHostKey = null
+    }
 
-    private fun closeActiveTransport() {
-        activeOpen = false
+    private fun resetSessionState() {
         sessionId = 0L
         isAuthenticated = false
         localPairApproved = false
         remotePairApproved = false
         pendingHostId = ""
         pendingHostLabel = ""
-        savedHostKey?.fill(0)
-        savedHostKey = null
+        clearSavedHostKey()
         try { sessionCrypto?.close() } catch (_: Throwable) {}
         sessionCrypto = null
+    }
+
+    private fun closeActiveTransport() {
+        activeOpen = false
+        resetSessionState()
         val closer = activeCloser
         activeCloser = null
         try { closer?.invoke() } catch (_: Throwable) {}

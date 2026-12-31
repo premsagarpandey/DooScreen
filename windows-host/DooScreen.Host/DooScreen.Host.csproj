@@ -22,7 +22,6 @@
     <ProjectReference Include="..\DooScreen.Usb\DooScreen.Usb.csproj" />
     <ProjectReference Include="..\DooScreen.DisplayDriver\DooScreen.DisplayDriver.csproj" />
     <ProjectReference Include="..\DooScreen.Encoder\DooScreen.Encoder.csproj" />
-    <ProjectReference Include="..\DooScreen.Input\DooScreen.Input.csproj" />
     <PackageReference Include="CommunityToolkit.Mvvm" Version="8.3.2" />
     <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="8.0.1" />
   </ItemGroup>

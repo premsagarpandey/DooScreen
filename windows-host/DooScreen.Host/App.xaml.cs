@@ -6,7 +6,6 @@ using DooScreen.Core.Services;
 using DooScreen.DisplayDriver;
 using DooScreen.Host.Services;
 using DooScreen.Host.ViewModels;
-using DooScreen.Input;
 using DooScreen.Usb;
 
 namespace DooScreen.Host;
@@ -44,7 +43,6 @@ public partial class App : Application
             var settings = sp.GetRequiredService<SettingsStore>().Load();
             return new UsbDeviceMonitor(sp.GetRequiredService<OfflineLogger>(), settings.CustomAdbPath);
         });
-        sc.AddSingleton<IInputInjector, Win32InputInjector>();
         sc.AddSingleton<HostOrchestrator>();
         sc.AddSingleton(sp => new MainViewModel(
             sp.GetRequiredService<HostOrchestrator>(),
@@ -135,12 +133,7 @@ public partial class App : Application
 
     public void ApplyTheme(AppThemeMode mode)
     {
-        bool useDark = mode switch
-        {
-            AppThemeMode.Dark => true,
-            AppThemeMode.Light => false,
-            _ => IsWindowsDarkThemeEnabled()
-        };
+        bool useDark = IsEffectiveDark(mode);
 
         string targetUri = useDark ? "Themes/DarkTheme.xaml" : "Themes/LightTheme.xaml";
         var dicts = Resources.MergedDictionaries;

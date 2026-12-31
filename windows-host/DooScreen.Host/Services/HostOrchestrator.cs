@@ -10,17 +10,19 @@ namespace DooScreen.Host.Services;
 
 /// <summary>
 /// Central runtime coordinator wiring USB device monitoring, loopback transport, virtual display
-/// validation, DXGI capture + Media Foundation H.264 encode pipeline, and opt-in input injection.
+/// validation, and DXGI capture + Media Foundation H.264 encode pipeline.
 /// Never fabricates statuses or falls back to mirroring the primary laptop display.
 /// </summary>
 public sealed class HostOrchestrator : IDisposable
 {
+    private static string? _cachedApkPath;
+    private static bool _apkChecked;
+
     private readonly OfflineLogger _logger;
     private readonly SettingsStore _settingsStore;
     private readonly IUsbDeviceMonitor _usbMonitor;
     private readonly IDisplayTopologyService _displayService;
     private readonly IVirtualDisplayProvider _driverProvider;
-    private readonly IInputInjector _inputInjector;
     private readonly DooScreen.DisplayDriver.WindowRescueService _windowRescue;
     private readonly LoopbackSessionServer _sessionServer;
     private readonly VirtualDisplayStreamPipeline _streamPipeline;
@@ -30,6 +32,7 @@ public sealed class HostOrchestrator : IDisposable
     private TimeSpan _lastCpuTime;
     private long _lastCpuSampleTicks;
     private double? _lastCpuPercent;
+    private bool _encodersProbed;
     private bool _manualDisconnect;
     private bool _pausedForLaptopDisplayOff;
     private bool _disposed;
@@ -58,7 +61,6 @@ public sealed class HostOrchestrator : IDisposable
         IUsbDeviceMonitor usbMonitor,
         IDisplayTopologyService displayService,
         IVirtualDisplayProvider driverProvider,
-        IInputInjector inputInjector,
         DooScreen.DisplayDriver.WindowRescueService windowRescue)
     {
         _logger = logger;
@@ -66,7 +68,6 @@ public sealed class HostOrchestrator : IDisposable
         _usbMonitor = usbMonitor;
         _displayService = displayService;
         _driverProvider = driverProvider;
-        _inputInjector = inputInjector;
         _windowRescue = windowRescue;
         Settings = _settingsStore.Load();
 
@@ -80,7 +81,6 @@ public sealed class HostOrchestrator : IDisposable
         _sessionServer.ClientDisconnected += OnClientDisconnected;
         _sessionServer.PairingRequired += OnPairingRequired;
         _sessionServer.PairingResolved += OnPairingResolved;
-        _sessionServer.InputEventReceived += OnInputEventReceived;
         _sessionServer.RequestStartDisplay += req => _ = StartDisplayAsync();
         _sessionServer.RequestStopDisplay += req => _ = StopDisplayAsync("Stopped by Android client.");
         _sessionServer.RequestKeyframeReceived += () => _streamPipeline.RequestKeyframe(immediate: false);
@@ -91,8 +91,6 @@ public sealed class HostOrchestrator : IDisposable
         _lastCpuTime = _selfProcess.TotalProcessorTime;
         _lastCpuSampleTicks = Stopwatch.GetTimestamp();
     }
-
-    private bool _encodersProbed;
 
     public void Initialize()
     {
@@ -312,9 +310,6 @@ public sealed class HostOrchestrator : IDisposable
         }
     }
 
-    private static string? _cachedApkPath;
-    private static bool _apkChecked;
-
     public static string? ResolveBundledApkPath()
     {
         if (_apkChecked && (_cachedApkPath is null || File.Exists(_cachedApkPath)))
@@ -444,27 +439,9 @@ public sealed class HostOrchestrator : IDisposable
                 advertised, phone.ScreenWidth, phone.ScreenHeight, rec.TargetWidth, rec.TargetHeight, desiredFps);
 
             if (best is { } b && (virtualMonitor.Width != b.Width || virtualMonitor.Height != b.Height || virtualMonitor.RefreshRateHz != b.RefreshRateHz))
-            {
-                if (_displayService.TrySetMonitorResolution(virtualMonitor.DeviceName, b.Width, b.Height, b.RefreshRateHz, out _))
-                {
-                    await Task.Delay(350, ct).ConfigureAwait(false);
-                    RefreshEnvironment();
-                    topology = LatestTopology!;
-                    if (_displayService.IsExtendedDisplayValid(topology, out var refreshedVm, out _) && refreshedVm is not null)
-                        virtualMonitor = refreshedVm;
-                }
-            }
+                virtualMonitor = await TrySetVirtualMonitorModeAsync(virtualMonitor, b.Width, b.Height, b.RefreshRateHz, ct).ConfigureAwait(false);
             else if (best is null && (virtualMonitor.Width != rec.TargetWidth || virtualMonitor.Height != rec.TargetHeight))
-            {
-                if (_displayService.TrySetMonitorResolution(virtualMonitor.DeviceName, rec.TargetWidth, rec.TargetHeight, desiredFps, out _))
-                {
-                    await Task.Delay(350, ct).ConfigureAwait(false);
-                    RefreshEnvironment();
-                    topology = LatestTopology!;
-                    if (_displayService.IsExtendedDisplayValid(topology, out var refreshedVm, out _) && refreshedVm is not null)
-                        virtualMonitor = refreshedVm;
-                }
-            }
+                virtualMonitor = await TrySetVirtualMonitorModeAsync(virtualMonitor, rec.TargetWidth, rec.TargetHeight, desiredFps, ct).ConfigureAwait(false);
 
             // Only call CCD DPI set when it actually differs (avoids redundant screen flicker on Start/quality change).
             int dpiToApply = (virtualMonitor.Width * virtualMonitor.Height >= 2_000_000) ? 175 : 100;
@@ -782,10 +759,25 @@ public sealed class HostOrchestrator : IDisposable
             SetState(ConnectionState.Disconnected, reason);
     }
 
-    private void OnInputEventReceived(InputEventMessage inputEvent)
+    private async Task<MonitorDescriptor> TrySetVirtualMonitorModeAsync(
+        MonitorDescriptor current,
+        int width,
+        int height,
+        int refreshRateHz,
+        CancellationToken ct)
     {
-        // Input injection controls removed for simplicity and safety.
-        return;
+        if (!_displayService.TrySetMonitorResolution(current.DeviceName, width, height, refreshRateHz, out _))
+            return current;
+
+        await Task.Delay(350, ct).ConfigureAwait(false);
+        RefreshEnvironment();
+        if (LatestTopology is not null &&
+            _displayService.IsExtendedDisplayValid(LatestTopology, out var refreshedVm, out _) &&
+            refreshedVm is not null)
+        {
+            return refreshedVm;
+        }
+        return current;
     }
 
     private void OnFrameEncoded(EncodedVideoPacket packet)

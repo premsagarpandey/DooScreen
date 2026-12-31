@@ -33,7 +33,7 @@ DooScreen turns an Android smartphone or tablet (tested on **iQOO Z10x / vivo I2
   - `0.90 MB` R8-shrunk release APK with zero analytics, ads, cloud, or tracking SDKs.
 - **`shared/protocol/`**: `DSTP` protocol specification and constants.
 - **`driver/`**: Licensing, signing review, `vdd_settings.dooscreen.xml`, and `dooscreen_aoa_winusb.inf` template.
-- **`scripts/`**: Build, environment check, guided VDD setup, portable install/uninstall, and `offline-audit.ps1`.
+- **`scripts/`**: Build, environment check, portable packaging (`package-portable.ps1`), guided VDD setup, portable install/uninstall, and `offline-audit.ps1`.
 
 ## Privacy & Offline Guarantee
 

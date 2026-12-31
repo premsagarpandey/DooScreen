@@ -67,7 +67,6 @@ public sealed class LoopbackSessionServer : IDisposable
     public int VideoQueueCapacity => _videoQueueCapacity;
 
     public event Action<ConnectedClientInfo>? ClientHandshaked;
-    public event Action<InputEventMessage>? InputEventReceived;
     public event Action<string>? ClientDisconnected;
     public event Action<string>? RequestStartDisplay;
     public event Action<string>? RequestStopDisplay;
@@ -257,12 +256,7 @@ public sealed class LoopbackSessionServer : IDisposable
             await HandleSessionAsync(client, "USB-TETHER", "Direct private USB tethering interface session.", ct).ConfigureAwait(false);
             return true;
         }
-        catch (OperationCanceledException)
-        {
-            client?.Dispose();
-            return false;
-        }
-        catch (SocketException)
+        catch (Exception ex) when (ex is OperationCanceledException or SocketException)
         {
             client?.Dispose();
             return false;
@@ -498,6 +492,7 @@ public sealed class LoopbackSessionServer : IDisposable
         });
         _txSignal = new SemaphoreSlim(0);
 
+        ResetSessionFlags();
         _queuedVideoCount = 0;
         _framesSent = 0;
         _framesDropped = 0;
@@ -506,11 +501,6 @@ public sealed class LoopbackSessionServer : IDisposable
         _lastRttMs = null;
         _lastPongTicks = Stopwatch.GetTimestamp();
         _txSequence = 0;
-        _isAuthenticated = false;
-        _localPairApproved = false;
-        _remotePairApproved = false;
-        _pendingPeerId = string.Empty;
-        _pendingPeerLabel = string.Empty;
 
         uint newSessionId = 0;
         while (newSessionId == 0)
@@ -717,19 +707,15 @@ public sealed class LoopbackSessionServer : IDisposable
 
                 case MessageType.PairProof:
                     var proof = ProtocolCodec.DecodeJson<PairProofMessage>(frame.Payload);
-                    if (savedPeerKey is not null && _sessionCrypto!.VerifyPairingProofHex(savedPeerKey, "android", proof.ProofHex))
+                    bool proofValid = savedPeerKey is not null &&
+                                      _sessionCrypto!.VerifyPairingProofHex(savedPeerKey, "android", proof.ProofHex);
+                    ClearKey(ref savedPeerKey);
+                    if (proofValid)
                     {
-                        CryptographicOperations.ZeroMemory(savedPeerKey);
-                        savedPeerKey = null;
                         MarkSessionAuthenticated(authMethod);
                     }
                     else
                     {
-                        if (savedPeerKey is not null)
-                        {
-                            CryptographicOperations.ZeroMemory(savedPeerKey);
-                            savedPeerKey = null;
-                        }
                         _logger.Info("Security", $"Pairing confirmation required for '{_pendingPeerLabel}' (6-digit SAS match).");
                         PairingRequired?.Invoke(_pendingPeerLabel, _sessionCrypto!.SasCode);
                     }
@@ -769,8 +755,7 @@ public sealed class LoopbackSessionServer : IDisposable
                     break;
 
                 case MessageType.InputEvent:
-                    var input = ProtocolCodec.DecodeJson<InputEventMessage>(frame.Payload);
-                    InputEventReceived?.Invoke(input);
+                    // Input injection is intentionally disabled on the host.
                     break;
 
                 case MessageType.Ping:
@@ -805,9 +790,24 @@ public sealed class LoopbackSessionServer : IDisposable
         }
         finally
         {
-            if (savedPeerKey is not null)
-                CryptographicOperations.ZeroMemory(savedPeerKey);
+            ClearKey(ref savedPeerKey);
         }
+    }
+
+    private static void ClearKey(ref byte[]? key)
+    {
+        if (key is null) return;
+        CryptographicOperations.ZeroMemory(key);
+        key = null;
+    }
+
+    private void ResetSessionFlags()
+    {
+        _isAuthenticated = false;
+        _localPairApproved = false;
+        _remotePairApproved = false;
+        _pendingPeerId = string.Empty;
+        _pendingPeerLabel = string.Empty;
     }
 
     private async Task WriteRawAsync(byte[] data, CancellationToken ct)
@@ -823,11 +823,7 @@ public sealed class LoopbackSessionServer : IDisposable
         bool hadSession = _sessionId != 0 || _activeClient is not null || _activeStream is not null;
         bool wasPairing = IsPairingPending;
         _sessionId = 0;
-        _isAuthenticated = false;
-        _localPairApproved = false;
-        _remotePairApproved = false;
-        _pendingPeerId = string.Empty;
-        _pendingPeerLabel = string.Empty;
+        ResetSessionFlags();
         _disconnectFlushedTcs?.TrySetResult(false);
         _disconnectFlushedTcs = null;
         Interlocked.Exchange(ref _sessionActive, 0);

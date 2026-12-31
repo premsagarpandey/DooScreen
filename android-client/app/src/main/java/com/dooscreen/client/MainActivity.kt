@@ -27,6 +27,7 @@ import com.dooscreen.client.ui.ConnectScreen
 import com.dooscreen.client.ui.DooScreenViewModel
 import com.dooscreen.client.ui.MonitorScreen
 import com.dooscreen.client.ui.theme.DooScreenTheme
+import com.dooscreen.client.util.DeveloperLinks
 
 class MainActivity : ComponentActivity() {
     private val viewModel: DooScreenViewModel by viewModels()
@@ -156,10 +157,10 @@ class MainActivity : ComponentActivity() {
     private fun openDeveloperLink(kind: String) {
         // Strict compile-time allowlist — only opens user-clicked developer links.
         val intent = when (kind) {
-            "website" -> Intent(Intent.ACTION_VIEW, Uri.parse("https://premsagarpandey.is-a.dev"))
-            "email" -> Intent(Intent.ACTION_SENDTO, Uri.parse("mailto:premsagarpandeycse@gmail.com"))
-            "github" -> Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/premsagarpandey"))
-            "linkedin" -> Intent(Intent.ACTION_VIEW, Uri.parse("https://www.linkedin.com/in/prem-sagar-pandey-2b0022382/"))
+            "website" -> Intent(Intent.ACTION_VIEW, Uri.parse(DeveloperLinks.WEBSITE_URL))
+            "email" -> Intent(Intent.ACTION_SENDTO, Uri.parse(DeveloperLinks.EMAIL_URI))
+            "github" -> Intent(Intent.ACTION_VIEW, Uri.parse(DeveloperLinks.GITHUB_URL))
+            "linkedin" -> Intent(Intent.ACTION_VIEW, Uri.parse(DeveloperLinks.LINKEDIN_URL))
             else -> return
         }
         try {
@@ -169,7 +170,7 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun setImmersiveMode(enabled: Boolean) {
-        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.R) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
             val lp = window.attributes
             lp.layoutInDisplayCutoutMode = if (enabled) {
                 WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS
@@ -177,7 +178,7 @@ class MainActivity : ComponentActivity() {
                 WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_DEFAULT
             }
             window.attributes = lp
-        } else if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.P) {
+        } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
             val lp = window.attributes
             lp.layoutInDisplayCutoutMode = if (enabled) {
                 WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES

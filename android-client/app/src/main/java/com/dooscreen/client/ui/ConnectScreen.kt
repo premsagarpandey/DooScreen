@@ -58,6 +58,10 @@ import com.dooscreen.client.ui.theme.DooSurface
 import com.dooscreen.client.ui.theme.DooTextPrimary
 import com.dooscreen.client.ui.theme.DooTextSecondary
 import com.dooscreen.client.ui.theme.DooWarning
+import com.dooscreen.client.util.DeveloperLinks
+
+private val DooHairline = Color(0xFF171717)
+private val DooMutedLabel = Color(0xFF737373)
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
@@ -216,121 +220,159 @@ fun ConnectScreen(
                     .border(1.dp, DooBorder, RoundedCornerShape(5.dp))
             ) {
                 MetaRow("Hardware", state.deviceSummary)
-                HorizontalDivider(color = Color(0xFF171717), modifier = Modifier.padding(horizontal = 14.dp))
+                PanelDivider()
                 MetaRow("Decoder", state.decoderName)
-                HorizontalDivider(color = Color(0xFF171717), modifier = Modifier.padding(horizontal = 14.dp))
+                PanelDivider()
                 MetaRow("Output", "${state.scaleMode.name} · $orientLabel")
-                HorizontalDivider(color = Color(0xFF171717), modifier = Modifier.padding(horizontal = 14.dp))
+                PanelDivider()
                 MetaRow("Transport", "USB · AES-256-GCM")
             }
         }
     }
 
     if (state.showSettings) {
-        ModalBottomSheet(onDismissRequest = { onToggleSettings(false) }, containerColor = DooSurface) {
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .verticalScroll(rememberScrollState())
-                    .padding(horizontal = 24.dp, vertical = 8.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp)
-            ) {
-                Text("Options", fontSize = 16.sp, fontWeight = FontWeight.SemiBold, color = DooTextPrimary)
-
-                SettingToggleRow("Immersive full screen", state.immersiveFullScreen, onSetImmersiveFullScreen)
-                SettingToggleRow("Keep screen awake while streaming", state.keepScreenOn, onSetKeepScreenOn)
-                SettingToggleRow("Show status overlay", state.showOverlay) { onToggleOverlay() }
-
-                HorizontalDivider(color = Color(0xFF1E1E1E))
-
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Text("Scaling", fontSize = 13.5.sp, color = DooTextPrimary)
-                    OutlinedButton(onClick = onCycleScaleMode, shape = RoundedCornerShape(4.dp)) {
-                        Text(state.scaleMode.name, color = DooTextPrimary, fontSize = 12.5.sp)
-                    }
-                }
-
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Text("Orientation", fontSize = 13.5.sp, color = DooTextPrimary)
-                    OutlinedButton(onClick = onCycleOrientation, shape = RoundedCornerShape(4.dp)) {
-                        Text(orientLabel, color = DooTextPrimary, fontSize = 12.5.sp)
-                    }
-                }
-
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Column(modifier = Modifier.weight(1f)) {
-                        Text("Trusted hosts (${state.pairedHostCount})", fontSize = 13.5.sp, color = DooTextPrimary)
-                        Text("Android Keystore AES-256-GCM", fontSize = 11.5.sp, color = DooTextSecondary)
-                    }
-                    OutlinedButton(onClick = onForgetPairedHosts, shape = RoundedCornerShape(4.dp)) {
-                        Text("Forget", color = DooTextPrimary, fontSize = 12.5.sp)
-                    }
-                }
-                Spacer(Modifier.height(14.dp))
-            }
-        }
+        OptionsSheet(
+            state = state,
+            orientLabel = orientLabel,
+            onDismiss = { onToggleSettings(false) },
+            onSetImmersiveFullScreen = onSetImmersiveFullScreen,
+            onSetKeepScreenOn = onSetKeepScreenOn,
+            onToggleOverlay = onToggleOverlay,
+            onCycleScaleMode = onCycleScaleMode,
+            onCycleOrientation = onCycleOrientation,
+            onForgetPairedHosts = onForgetPairedHosts
+        )
     }
 
     if (showAboutSheet) {
-        ModalBottomSheet(onDismissRequest = { showAboutSheet = false }, containerColor = DooSurface) {
+        AboutSheet(
+            onDismiss = { showAboutSheet = false },
+            onOpenDeveloperLink = onOpenDeveloperLink
+        )
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun OptionsSheet(
+    state: DooScreenUiState,
+    orientLabel: String,
+    onDismiss: () -> Unit,
+    onSetImmersiveFullScreen: (Boolean) -> Unit,
+    onSetKeepScreenOn: (Boolean) -> Unit,
+    onToggleOverlay: () -> Unit,
+    onCycleScaleMode: () -> Unit,
+    onCycleOrientation: () -> Unit,
+    onForgetPairedHosts: () -> Unit
+) {
+    ModalBottomSheet(onDismissRequest = onDismiss, containerColor = DooSurface) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = 24.dp, vertical = 8.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            Text("Options", fontSize = 16.sp, fontWeight = FontWeight.SemiBold, color = DooTextPrimary)
+
+            SettingToggleRow("Immersive full screen", state.immersiveFullScreen, onSetImmersiveFullScreen)
+            SettingToggleRow("Keep screen awake while streaming", state.keepScreenOn, onSetKeepScreenOn)
+            SettingToggleRow("Show status overlay", state.showOverlay) { onToggleOverlay() }
+
+            HorizontalDivider(color = Color(0xFF1E1E1E))
+
+            SettingActionRow("Scaling", state.scaleMode.name, onCycleScaleMode)
+            SettingActionRow("Orientation", orientLabel, onCycleOrientation)
+
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Column(modifier = Modifier.weight(1f)) {
+                    Text("Trusted hosts (${state.pairedHostCount})", fontSize = 13.5.sp, color = DooTextPrimary)
+                    Text("Android Keystore AES-256-GCM", fontSize = 11.5.sp, color = DooTextSecondary)
+                }
+                OutlinedButton(onClick = onForgetPairedHosts, shape = RoundedCornerShape(4.dp)) {
+                    Text("Forget", color = DooTextPrimary, fontSize = 12.5.sp)
+                }
+            }
+            Spacer(Modifier.height(14.dp))
+        }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun AboutSheet(
+    onDismiss: () -> Unit,
+    onOpenDeveloperLink: (String) -> Unit
+) {
+    ModalBottomSheet(onDismissRequest = onDismiss, containerColor = DooSurface) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = 24.dp, vertical = 8.dp)
+        ) {
+            Text("About", fontSize = 16.sp, fontWeight = FontWeight.SemiBold, color = DooTextPrimary)
+            Spacer(Modifier.height(10.dp))
+
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .verticalScroll(rememberScrollState())
-                    .padding(horizontal = 24.dp, vertical = 8.dp)
+                    .clip(RoundedCornerShape(5.dp))
+                    .background(DooBg)
+                    .border(1.dp, DooBorder, RoundedCornerShape(5.dp))
             ) {
-                Text("About", fontSize = 16.sp, fontWeight = FontWeight.SemiBold, color = DooTextPrimary)
-                Spacer(Modifier.height(10.dp))
-
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clip(RoundedCornerShape(5.dp))
-                        .background(DooBg)
-                        .border(1.dp, DooBorder, RoundedCornerShape(5.dp))
-                ) {
-                    MetaRow("Version", "1.0.0")
-                    HorizontalDivider(color = Color(0xFF171717), modifier = Modifier.padding(horizontal = 14.dp))
-                    MetaRow("Protocol", "DSTP/2 · ECDH P-256 / AES-256-GCM")
-                    HorizontalDivider(color = Color(0xFF171717), modifier = Modifier.padding(horizontal = 14.dp))
-                    MetaRow("License", "MIT License")
-                }
-
-                Spacer(Modifier.height(14.dp))
-                Text("Developer", fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = Color(0xFF737373))
-                Spacer(Modifier.height(6.dp))
-
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clip(RoundedCornerShape(5.dp))
-                        .background(DooBg)
-                        .border(1.dp, DooBorder, RoundedCornerShape(5.dp))
-                ) {
-                    MetaRow("Author", "Prem Sagar Pandey")
-                    HorizontalDivider(color = Color(0xFF171717), modifier = Modifier.padding(horizontal = 14.dp))
-                    LinkRow("Website", "https://premsagarpandey.is-a.dev") { onOpenDeveloperLink("website") }
-                    HorizontalDivider(color = Color(0xFF171717), modifier = Modifier.padding(horizontal = 14.dp))
-                    LinkRow("Email", "premsagarpandeycse@gmail.com") { onOpenDeveloperLink("email") }
-                    HorizontalDivider(color = Color(0xFF171717), modifier = Modifier.padding(horizontal = 14.dp))
-                    LinkRow("GitHub", "github.com/premsagarpandey") { onOpenDeveloperLink("github") }
-                    HorizontalDivider(color = Color(0xFF171717), modifier = Modifier.padding(horizontal = 14.dp))
-                    LinkRow("LinkedIn", "linkedin.com/in/prem-sagar-pandey-2b0022382") { onOpenDeveloperLink("linkedin") }
-                }
-                Spacer(Modifier.height(16.dp))
+                MetaRow("Version", "1.0.0")
+                PanelDivider()
+                MetaRow("Protocol", "DSTP/2 · ECDH P-256 / AES-256-GCM")
+                PanelDivider()
+                MetaRow("License", "MIT License")
             }
+
+            Spacer(Modifier.height(14.dp))
+            Text("Developer", fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = DooMutedLabel)
+            Spacer(Modifier.height(6.dp))
+
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(5.dp))
+                    .background(DooBg)
+                    .border(1.dp, DooBorder, RoundedCornerShape(5.dp))
+            ) {
+                MetaRow("Author", DeveloperLinks.AUTHOR_NAME)
+                PanelDivider()
+                LinkRow("Website", DeveloperLinks.WEBSITE_URL) { onOpenDeveloperLink("website") }
+                PanelDivider()
+                LinkRow("Email", DeveloperLinks.EMAIL) { onOpenDeveloperLink("email") }
+                PanelDivider()
+                LinkRow("GitHub", DeveloperLinks.GITHUB_DISPLAY) { onOpenDeveloperLink("github") }
+                PanelDivider()
+                LinkRow("LinkedIn", DeveloperLinks.LINKEDIN_DISPLAY) { onOpenDeveloperLink("linkedin") }
+            }
+            Spacer(Modifier.height(16.dp))
+        }
+    }
+}
+
+@Composable
+private fun PanelDivider() {
+    HorizontalDivider(color = DooHairline, modifier = Modifier.padding(horizontal = 14.dp))
+}
+
+@Composable
+private fun SettingActionRow(label: String, buttonText: String, onClick: () -> Unit) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Text(label, fontSize = 13.5.sp, color = DooTextPrimary)
+        OutlinedButton(onClick = onClick, shape = RoundedCornerShape(4.dp)) {
+            Text(buttonText, color = DooTextPrimary, fontSize = 12.5.sp)
         }
     }
 }
@@ -344,7 +386,7 @@ private fun MetaRow(label: String, value: String) {
         horizontalArrangement = Arrangement.spacedBy(12.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Text(label, fontSize = 11.5.sp, color = Color(0xFF737373), modifier = Modifier.width(74.dp))
+        Text(label, fontSize = 11.5.sp, color = DooMutedLabel, modifier = Modifier.width(74.dp))
         Text(value, fontSize = 12.sp, fontFamily = FontFamily.Monospace, color = DooTextPrimary)
     }
 }
@@ -358,9 +400,9 @@ private fun LinkRow(label: String, value: String, onClick: () -> Unit) {
             .padding(horizontal = 14.dp, vertical = 11.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Text(label, fontSize = 11.5.sp, color = Color(0xFF737373), modifier = Modifier.width(74.dp))
+        Text(label, fontSize = 11.5.sp, color = DooMutedLabel, modifier = Modifier.width(74.dp))
         Text(value, fontSize = 12.sp, fontFamily = FontFamily.Monospace, color = DooTextPrimary, modifier = Modifier.weight(1f))
-        Text("↗", fontSize = 12.sp, color = Color(0xFF737373))
+        Text("↗", fontSize = 12.sp, color = DooMutedLabel)
     }
 }
 

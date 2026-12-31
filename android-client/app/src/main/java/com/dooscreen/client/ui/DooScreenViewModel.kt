@@ -39,7 +39,6 @@ data class DooScreenUiState(
     val keepScreenOn: Boolean = true,
     val immersiveFullScreen: Boolean = true,
     val showOverlay: Boolean = true,
-    val enableTouchInput: Boolean = false,
     val showSettings: Boolean = false,
     val videoWidth: Int = 1280,
     val videoHeight: Int = 720,
@@ -64,7 +63,6 @@ class DooScreenViewModel(application: Application) : AndroidViewModel(applicatio
             keepScreenOn = prefs.getBoolean("keepScreenOn", true),
             immersiveFullScreen = prefs.getBoolean("immersiveFullScreen", true),
             showOverlay = prefs.getBoolean("showOverlay", true),
-            enableTouchInput = prefs.getBoolean("enableTouchInput", false),
             pairedHostCount = pairingStore.pairedHostCount
         )
     )
@@ -170,11 +168,6 @@ class DooScreenViewModel(application: Application) : AndroidViewModel(applicatio
     fun setImmersiveFullScreen(enabled: Boolean) {
         prefs.edit().putBoolean("immersiveFullScreen", enabled).apply()
         _uiState.update { it.copy(immersiveFullScreen = enabled) }
-    }
-
-    fun setTouchInputEnabled(enabled: Boolean) {
-        prefs.edit().putBoolean("enableTouchInput", enabled).apply()
-        _uiState.update { it.copy(enableTouchInput = enabled) }
     }
 
     fun onSurfaceAvailable(surface: Surface) {

@@ -12,6 +12,14 @@ namespace DooScreen.Host.ViewModels;
 
 public sealed partial class MainViewModel : ObservableObject, IDisposable
 {
+    private static readonly IReadOnlyDictionary<string, string> DeveloperLinks = new Dictionary<string, string>(StringComparer.Ordinal)
+    {
+        ["website"] = "https://premsagarpandey.is-a.dev",
+        ["email"] = "mailto:premsagarpandeycse@gmail.com",
+        ["github"] = "https://github.com/premsagarpandey",
+        ["linkedin"] = "https://www.linkedin.com/in/prem-sagar-pandey-2b0022382/"
+    };
+
     private readonly HostOrchestrator _orchestrator;
     private readonly OfflineLogger _logger;
     private readonly StartupService _startupService;
@@ -622,15 +630,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
     private void OpenDeveloperLink(string? kind)
     {
         // Strict compile-time allowlist — never accepts arbitrary URLs.
-        string? url = kind switch
-        {
-            "website" => "https://premsagarpandey.is-a.dev",
-            "email" => "mailto:premsagarpandeycse@gmail.com",
-            "github" => "https://github.com/premsagarpandey",
-            "linkedin" => "https://www.linkedin.com/in/prem-sagar-pandey-2b0022382/",
-            _ => null
-        };
-        if (url is null) return;
+        if (kind is null || !DeveloperLinks.TryGetValue(kind, out string? url)) return;
         try { Process.Start(new ProcessStartInfo(url) { UseShellExecute = true }); }
         catch (Exception ex) { ActionFeedback = $"Could not open link: {ex.Message}"; }
     }

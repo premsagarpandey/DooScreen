@@ -8,7 +8,7 @@ import androidx.compose.ui.graphics.Color
 // Pure OLED Jet Black & Monochrome White (matches DooScreen Windows Host)
 val DooBg = Color(0xFF000000)
 val DooSurface = Color(0xFF0A0A0A)
-val DooSurfaceSubtle = Color(0xFF141414)
+private val DooSurfaceSubtle = Color(0xFF141414)
 val DooBorder = Color(0xFF1F1F1F)
 val DooAccent = Color(0xFFFFFFFF)
 val DooOnAccent = Color(0xFF000000)
