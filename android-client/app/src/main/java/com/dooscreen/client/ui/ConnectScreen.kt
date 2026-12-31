@@ -6,6 +6,8 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -28,6 +30,10 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -51,7 +57,7 @@ import com.dooscreen.client.ui.theme.DooTextPrimary
 import com.dooscreen.client.ui.theme.DooTextSecondary
 import com.dooscreen.client.ui.theme.DooWarning
 
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
 fun ConnectScreen(
     state: DooScreenUiState,
@@ -90,6 +96,7 @@ fun ConnectScreen(
         "ReverseLandscape" -> "Flip 180°"
         else -> "Auto"
     }
+    var showAboutSheet by remember { mutableStateOf(false) }
 
     Box(
         modifier = Modifier
@@ -155,7 +162,10 @@ fun ConnectScreen(
                             color = DooTextPrimary,
                             letterSpacing = 2.sp
                         )
-                        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
                             Button(
                                 onClick = onApprovePairing,
                                 colors = ButtonDefaults.buttonColors(containerColor = DooAccent, contentColor = DooOnAccent),
@@ -171,7 +181,10 @@ fun ConnectScreen(
                 }
 
                 Spacer(Modifier.height(22.dp))
-                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
                     if (state.connectionState == ClientConnectionState.DISCONNECTED ||
                         state.connectionState == ClientConnectionState.ERROR
                     ) {
@@ -192,6 +205,9 @@ fun ConnectScreen(
                     }
                     OutlinedButton(onClick = { onToggleSettings(true) }, shape = RoundedCornerShape(6.dp)) {
                         Text("Options", color = DooTextPrimary)
+                    }
+                    OutlinedButton(onClick = { showAboutSheet = true }, shape = RoundedCornerShape(6.dp)) {
+                        Text("About", color = DooTextPrimary)
                     }
                 }
             }
@@ -280,6 +296,52 @@ fun ConnectScreen(
                     Text("Prem Sagar Pandey", fontSize = 14.5.sp, fontWeight = FontWeight.SemiBold, color = DooTextPrimary)
                     Text("premsagarpandey.is-a.dev · premsagarpandeycse@gmail.com", fontSize = 12.sp, color = DooTextSecondary)
                 }
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Button(
+                        onClick = { onOpenDeveloperLink("website") },
+                        colors = ButtonDefaults.buttonColors(containerColor = DooAccent, contentColor = DooOnAccent),
+                        shape = RoundedCornerShape(6.dp)
+                    ) {
+                        Text("Website", fontWeight = FontWeight.SemiBold, fontSize = 12.5.sp)
+                    }
+                    OutlinedButton(onClick = { onOpenDeveloperLink("email") }, shape = RoundedCornerShape(6.dp)) {
+                        Text("Email", color = DooTextPrimary, fontSize = 12.5.sp)
+                    }
+                    OutlinedButton(onClick = { onOpenDeveloperLink("github") }, shape = RoundedCornerShape(6.dp)) {
+                        Text("GitHub", color = DooTextPrimary, fontSize = 12.5.sp)
+                    }
+                    OutlinedButton(onClick = { onOpenDeveloperLink("linkedin") }, shape = RoundedCornerShape(6.dp)) {
+                        Text("LinkedIn", color = DooTextPrimary, fontSize = 12.5.sp)
+                    }
+                }
+                Spacer(Modifier.height(14.dp))
+            }
+        }
+    }
+
+    if (showAboutSheet) {
+        ModalBottomSheet(onDismissRequest = { showAboutSheet = false }, containerColor = DooSurface) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .verticalScroll(rememberScrollState())
+                    .padding(horizontal = 24.dp, vertical = 12.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                Text("About DooScreen", fontSize = 18.sp, fontWeight = FontWeight.SemiBold, color = DooTextPrimary)
+                Text(
+                    "Version 1.0.0 · End-to-end encrypted USB extended display (DSTP/2). MIT License.",
+                    fontSize = 12.5.sp,
+                    color = DooTextSecondary
+                )
+                HorizontalDivider(color = DooBorder)
+                Text("About developer", fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = DooTextSecondary)
+                Text("Prem Sagar Pandey", fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = DooTextPrimary)
+                Text("https://premsagarpandey.is-a.dev", fontSize = 12.5.sp, color = DooTextSecondary)
+                Text("premsagarpandeycse@gmail.com", fontSize = 12.5.sp, color = DooTextSecondary)
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(8.dp)

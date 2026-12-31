@@ -42,6 +42,8 @@
                              GroupName="Nav" Command="{Binding SelectPageCommand}" CommandParameter="1"/>
                 <RadioButton Style="{StaticResource NavItemStyle}" Content="Status"
                              GroupName="Nav" Command="{Binding SelectPageCommand}" CommandParameter="2"/>
+                <RadioButton Style="{StaticResource NavItemStyle}" Content="About"
+                             GroupName="Nav" Command="{Binding SelectPageCommand}" CommandParameter="3"/>
             </StackPanel>
         </DockPanel>
 
@@ -642,25 +644,6 @@
                                     </StackPanel>
                                 </StackPanel>
                             </Border>
-
-                            <TextBlock Text="About developer" Style="{StaticResource SectionHeadingStyle}"/>
-                            <Border Style="{StaticResource SettingCardStyle}" Margin="0,0,0,8">
-                                <StackPanel>
-                                    <TextBlock Text="Prem Sagar Pandey" Style="{StaticResource RowTitleStyle}"/>
-                                    <TextBlock Text="premsagarpandey.is-a.dev  ·  premsagarpandeycse@gmail.com"
-                                               FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,3,0,12"/>
-                                    <StackPanel Orientation="Horizontal">
-                                        <Button Style="{StaticResource PrimaryButtonStyle}" Content="Website"
-                                                Command="{Binding OpenDeveloperLinkCommand}" CommandParameter="website" Margin="0,0,8,0"/>
-                                        <Button Style="{StaticResource SecondaryButtonStyle}" Content="Email"
-                                                Command="{Binding OpenDeveloperLinkCommand}" CommandParameter="email" Margin="0,0,8,0"/>
-                                        <Button Style="{StaticResource SecondaryButtonStyle}" Content="GitHub"
-                                                Command="{Binding OpenDeveloperLinkCommand}" CommandParameter="github" Margin="0,0,8,0"/>
-                                        <Button Style="{StaticResource SecondaryButtonStyle}" Content="LinkedIn"
-                                                Command="{Binding OpenDeveloperLinkCommand}" CommandParameter="linkedin"/>
-                                    </StackPanel>
-                                </StackPanel>
-                            </Border>
                         </StackPanel>
                     </ScrollViewer>
                 </TabItem>
@@ -781,6 +764,81 @@
                                     </DataTemplate>
                                 </ListBox.ItemTemplate>
                             </ListBox>
+                        </StackPanel>
+                    </ScrollViewer>
+                </TabItem>
+
+                <!-- PAGE 3: ABOUT -->
+                <TabItem>
+                    <ScrollViewer Style="{StaticResource PageFadeStyle}" VerticalScrollBarVisibility="Auto" Padding="0,0,10,0">
+                        <StackPanel>
+                            <TextBlock Text="About" FontSize="22" FontWeight="SemiBold" Margin="2,0,0,14"/>
+
+                            <Border Style="{StaticResource SettingCardStyle}" Padding="18,16">
+                                <StackPanel>
+                                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                        <Image Source="pack://siteoforigin:,,,/Assets/DooScreen.ico" Width="28" Height="28" Margin="0,0,12,0"/>
+                                        <StackPanel>
+                                            <TextBlock Text="DooScreen" FontSize="17" FontWeight="SemiBold"/>
+                                            <TextBlock Text="Version 1.0.0  ·  USB extended display" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}"/>
+                                        </StackPanel>
+                                    </StackPanel>
+                                    <TextBlock Text="Genuine offline Windows extended monitor for Android over a physical USB cable. Encrypted end-to-end with ECDH P-256 + AES-256-GCM (DSTP/2). Zero cloud, Wi-Fi, Bluetooth, ads, or telemetry."
+                                               FontSize="12.5" Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap" Margin="0,12,0,0"/>
+                                    <TextBlock Text="Licensed under the MIT License."
+                                               FontSize="12" Foreground="{DynamicResource TextMutedBrush}" Margin="0,6,0,0"/>
+                                </StackPanel>
+                            </Border>
+
+                            <TextBlock Text="About developer" Style="{StaticResource SectionHeadingStyle}"/>
+                            <Border Style="{StaticResource SettingCardStyle}" Padding="18,16" Margin="0,0,0,8">
+                                <StackPanel>
+                                    <TextBlock Text="Prem Sagar Pandey" FontSize="16" FontWeight="SemiBold"/>
+                                    <TextBlock Text="Creator &amp; Maintainer of DooScreen" FontSize="12" Foreground="{DynamicResource TextMutedBrush}" Margin="0,2,0,14"/>
+
+                                    <DockPanel Margin="0,0,0,10">
+                                        <Button DockPanel.Dock="Right" Style="{StaticResource PrimaryButtonStyle}" Content="Open Website"
+                                                Command="{Binding OpenDeveloperLinkCommand}" CommandParameter="website" MinWidth="112"/>
+                                        <StackPanel VerticalAlignment="Center" Margin="0,0,16,0">
+                                            <TextBlock Text="Website" Style="{StaticResource RowTitleStyle}"/>
+                                            <TextBlock Text="https://premsagarpandey.is-a.dev" Style="{StaticResource RowDescStyle}"/>
+                                        </StackPanel>
+                                    </DockPanel>
+
+                                    <Border BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,1,0,0" Margin="0,2,0,10"/>
+
+                                    <DockPanel Margin="0,0,0,10">
+                                        <Button DockPanel.Dock="Right" Style="{StaticResource SecondaryButtonStyle}" Content="Send Email"
+                                                Command="{Binding OpenDeveloperLinkCommand}" CommandParameter="email" MinWidth="112"/>
+                                        <StackPanel VerticalAlignment="Center" Margin="0,0,16,0">
+                                            <TextBlock Text="Email" Style="{StaticResource RowTitleStyle}"/>
+                                            <TextBlock Text="premsagarpandeycse@gmail.com" Style="{StaticResource RowDescStyle}"/>
+                                        </StackPanel>
+                                    </DockPanel>
+
+                                    <Border BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,1,0,0" Margin="0,2,0,10"/>
+
+                                    <DockPanel Margin="0,0,0,10">
+                                        <Button DockPanel.Dock="Right" Style="{StaticResource SecondaryButtonStyle}" Content="Open GitHub"
+                                                Command="{Binding OpenDeveloperLinkCommand}" CommandParameter="github" MinWidth="112"/>
+                                        <StackPanel VerticalAlignment="Center" Margin="0,0,16,0">
+                                            <TextBlock Text="GitHub" Style="{StaticResource RowTitleStyle}"/>
+                                            <TextBlock Text="https://github.com/premsagarpandey" Style="{StaticResource RowDescStyle}"/>
+                                        </StackPanel>
+                                    </DockPanel>
+
+                                    <Border BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,1,0,0" Margin="0,2,0,10"/>
+
+                                    <DockPanel>
+                                        <Button DockPanel.Dock="Right" Style="{StaticResource SecondaryButtonStyle}" Content="Open LinkedIn"
+                                                Command="{Binding OpenDeveloperLinkCommand}" CommandParameter="linkedin" MinWidth="112"/>
+                                        <StackPanel VerticalAlignment="Center" Margin="0,0,16,0">
+                                            <TextBlock Text="LinkedIn" Style="{StaticResource RowTitleStyle}"/>
+                                            <TextBlock Text="linkedin.com/in/prem-sagar-pandey-2b0022382" Style="{StaticResource RowDescStyle}"/>
+                                        </StackPanel>
+                                    </DockPanel>
+                                </StackPanel>
+                            </Border>
                         </StackPanel>
                     </ScrollViewer>
                 </TabItem>
