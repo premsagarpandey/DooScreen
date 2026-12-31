@@ -3,8 +3,8 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="DooScreen"
         Icon="Assets/DooScreen.ico"
-        Width="980" Height="680"
-        MinWidth="840" MinHeight="560"
+        Width="960" Height="660"
+        MinWidth="820" MinHeight="540"
         WindowStartupLocation="CenterScreen"
         UseLayoutRounding="True"
         SnapsToDevicePixels="True"
@@ -16,837 +16,856 @@
         <BooleanToVisibilityConverter x:Key="BoolToVis"/>
     </Window.Resources>
     <Grid>
-        <Grid.ColumnDefinitions>
-            <ColumnDefinition Width="178"/>
-            <ColumnDefinition Width="*"/>
-        </Grid.ColumnDefinitions>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="24"/>
+        </Grid.RowDefinitions>
 
-        <!-- Minimal Jet-Black Left Navigation -->
-        <DockPanel Grid.Column="0" Margin="12,18,10,16">
-            <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="8,0,0,20" VerticalAlignment="Center">
-                <Image Source="pack://siteoforigin:,,,/Assets/DooScreen.ico" Width="19" Height="19" Margin="0,0,9,0"/>
-                <TextBlock Text="DooScreen" FontSize="14.5" FontWeight="SemiBold" VerticalAlignment="Center"/>
-            </StackPanel>
+        <Grid Grid.Row="0">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="168"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
 
-            <Button DockPanel.Dock="Bottom"
-                    Style="{StaticResource SecondaryButtonStyle}"
-                    Content="Exit"
-                    Command="{Binding ExitAppCommand}"
-                    HorizontalAlignment="Stretch"
-                    Margin="2,0,2,0"/>
+            <!-- Precision Navigation Rail -->
+            <Border Grid.Column="0"
+                    Background="{DynamicResource SidebarBackgroundBrush}"
+                    BorderBrush="{DynamicResource BorderBrush}"
+                    BorderThickness="0,0,1,0">
+                <DockPanel Margin="10,16,10,12">
+                    <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="8,0,0,18" VerticalAlignment="Center">
+                        <Image Source="pack://siteoforigin:,,,/Assets/DooScreen.ico" Width="17" Height="17" Margin="0,0,8,0"/>
+                        <TextBlock Text="DooScreen" FontSize="13.5" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                    </StackPanel>
 
-            <StackPanel>
-                <RadioButton Style="{StaticResource NavItemStyle}" Content="Display" IsChecked="True"
-                             GroupName="Nav" Command="{Binding SelectPageCommand}" CommandParameter="0"/>
-                <RadioButton Style="{StaticResource NavItemStyle}" Content="Options"
-                             GroupName="Nav" Command="{Binding SelectPageCommand}" CommandParameter="1"/>
-                <RadioButton Style="{StaticResource NavItemStyle}" Content="Status"
-                             GroupName="Nav" Command="{Binding SelectPageCommand}" CommandParameter="2"/>
-                <RadioButton Style="{StaticResource NavItemStyle}" Content="About"
-                             GroupName="Nav" Command="{Binding SelectPageCommand}" CommandParameter="3"/>
-            </StackPanel>
-        </DockPanel>
+                    <Button DockPanel.Dock="Bottom"
+                            Style="{StaticResource SecondaryButtonStyle}"
+                            Content="Quit"
+                            Command="{Binding ExitAppCommand}"
+                            HorizontalAlignment="Stretch"
+                            Background="Transparent"
+                            BorderBrush="{DynamicResource BorderBrush}"
+                            MinHeight="27"
+                            FontSize="11.5"/>
 
-        <!-- Subtle vertical divider -->
-        <Border Grid.Column="1" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1,0,0,0"/>
+                    <StackPanel>
+                        <RadioButton Style="{StaticResource NavItemStyle}" IsChecked="True"
+                                     GroupName="Nav" Command="{Binding SelectPageCommand}" CommandParameter="0">
+                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                <Path Data="M1,2.5 H13 V10 H1 Z M5,12 H9 M7,10 V12"
+                                      Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=RadioButton}}"
+                                      StrokeThickness="1.25" Width="14" Height="13" Margin="0,0,9,0" VerticalAlignment="Center"/>
+                                <TextBlock Text="Display" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=RadioButton}}" FontSize="12.5" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </RadioButton>
 
-        <!-- Content Area -->
-        <Grid Grid.Column="1" Margin="26,18,22,16">
-            <Grid.RowDefinitions>
-                <RowDefinition Height="*"/>
-                <RowDefinition Height="Auto"/>
-            </Grid.RowDefinitions>
+                        <RadioButton Style="{StaticResource NavItemStyle}"
+                                     GroupName="Nav" Command="{Binding SelectPageCommand}" CommandParameter="1">
+                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                <Path Data="M1,3.5 H13 M1,7 H13 M1,10.5 H13 M4,2 V5 M9.5,5.5 V8.5 M6,9 V12"
+                                      Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=RadioButton}}"
+                                      StrokeThickness="1.25" Width="14" Height="13" Margin="0,0,9,0" VerticalAlignment="Center"/>
+                                <TextBlock Text="Options" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=RadioButton}}" FontSize="12.5" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </RadioButton>
 
-            <TabControl Grid.Row="0" SelectedIndex="{Binding SelectedPageIndex}"
-                        BorderThickness="0" Background="Transparent" Padding="0">
-                <TabControl.ItemContainerStyle>
-                    <Style TargetType="TabItem">
-                        <Setter Property="Visibility" Value="Collapsed"/>
-                    </Style>
-                </TabControl.ItemContainerStyle>
+                        <RadioButton Style="{StaticResource NavItemStyle}"
+                                     GroupName="Nav" Command="{Binding SelectPageCommand}" CommandParameter="2">
+                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                <Path Data="M1,7.5 H3.5 L5.5,3 L8.5,11 L10.5,7.5 H13"
+                                      Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=RadioButton}}"
+                                      StrokeThickness="1.25" Width="14" Height="13" Margin="0,0,9,0" VerticalAlignment="Center"/>
+                                <TextBlock Text="Status" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=RadioButton}}" FontSize="12.5" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </RadioButton>
 
-                <!-- PAGE 0: DISPLAY -->
-                <TabItem>
-                    <ScrollViewer Style="{StaticResource PageFadeStyle}" VerticalScrollBarVisibility="Auto" Padding="0,0,10,0">
-                        <StackPanel>
-                            <TextBlock Text="Display" FontSize="22" FontWeight="SemiBold" Margin="2,0,0,14"/>
+                        <RadioButton Style="{StaticResource NavItemStyle}"
+                                     GroupName="Nav" Command="{Binding SelectPageCommand}" CommandParameter="3">
+                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                <Path Data="M7,1.5 A5.5,5.5 0 1 1 6.99,1.5 Z M7,6.2 V10 M7,4.2 V4.3"
+                                      Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=RadioButton}}"
+                                      StrokeThickness="1.25" StrokeStartLineCap="Round" StrokeEndLineCap="Round"
+                                      Width="14" Height="13" Margin="0,0,9,0" VerticalAlignment="Center"/>
+                                <TextBlock Text="About" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=RadioButton}}" FontSize="12.5" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </RadioButton>
+                    </StackPanel>
+                </DockPanel>
+            </Border>
 
-                            <!-- Connection & Primary Actions (always 2 crisp buttons) -->
-                            <Border Style="{StaticResource SettingCardStyle}" Padding="16,14">
-                                <DockPanel>
-                                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center" Margin="16,0,0,0">
-                                        <Button Style="{StaticResource SecondaryButtonStyle}" Content="Refresh"
-                                                Command="{Binding RefreshCommand}" Margin="0,0,8,0"/>
-                                        <Button Content="Stop" Command="{Binding StopDisplayCommand}" Margin="0,0,8,0">
-                                            <Button.Style>
-                                                <Style TargetType="Button" BasedOn="{StaticResource SecondaryButtonStyle}">
-                                                    <Setter Property="Visibility" Value="Collapsed"/>
-                                                    <Style.Triggers>
-                                                        <DataTrigger Binding="{Binding CanStopDisplay}" Value="True">
-                                                            <Setter Property="Visibility" Value="Visible"/>
-                                                        </DataTrigger>
-                                                    </Style.Triggers>
-                                                </Style>
-                                            </Button.Style>
-                                        </Button>
-                                        <Button Content="Start" Command="{Binding StartDisplayCommand}"
-                                                IsEnabled="{Binding CanStartDisplay}" Margin="0,0,8,0">
-                                            <Button.Style>
-                                                <Style TargetType="Button" BasedOn="{StaticResource PrimaryButtonStyle}">
-                                                    <Setter Property="Visibility" Value="Visible"/>
-                                                    <Style.Triggers>
-                                                        <DataTrigger Binding="{Binding CanStopDisplay}" Value="True">
-                                                            <Setter Property="Visibility" Value="Collapsed"/>
-                                                        </DataTrigger>
-                                                    </Style.Triggers>
-                                                </Style>
-                                            </Button.Style>
-                                        </Button>
-                                        <Button Content="Disconnect" Command="{Binding DisconnectCommand}">
-                                            <Button.Style>
-                                                <Style TargetType="Button" BasedOn="{StaticResource SecondaryButtonStyle}">
-                                                    <Setter Property="Visibility" Value="Collapsed"/>
-                                                    <Style.Triggers>
-                                                        <DataTrigger Binding="{Binding CanDisconnect}" Value="True">
-                                                            <Setter Property="Visibility" Value="Visible"/>
-                                                        </DataTrigger>
-                                                    </Style.Triggers>
-                                                </Style>
-                                            </Button.Style>
-                                        </Button>
-                                        <Button Content="Connect" Command="{Binding ConnectCommand}"
-                                                IsEnabled="{Binding CanConnect}">
-                                            <Button.Style>
-                                                <Style TargetType="Button" BasedOn="{StaticResource PrimaryButtonStyle}">
-                                                    <Setter Property="Visibility" Value="Visible"/>
-                                                    <Style.Triggers>
-                                                        <DataTrigger Binding="{Binding CanDisconnect}" Value="True">
-                                                            <Setter Property="Visibility" Value="Collapsed"/>
-                                                        </DataTrigger>
-                                                    </Style.Triggers>
-                                                </Style>
-                                            </Button.Style>
-                                        </Button>
-                                    </StackPanel>
+            <!-- Main Content -->
+            <Grid Grid.Column="1" Margin="28,20,24,14">
+                <TabControl SelectedIndex="{Binding SelectedPageIndex}"
+                            BorderThickness="0" Background="Transparent" Padding="0">
+                    <TabControl.ItemContainerStyle>
+                        <Style TargetType="TabItem">
+                            <Setter Property="Visibility" Value="Collapsed"/>
+                        </Style>
+                    </TabControl.ItemContainerStyle>
 
-                                    <StackPanel VerticalAlignment="Center">
-                                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                            <Ellipse Width="7" Height="7" Margin="0,1,9,0" VerticalAlignment="Center">
-                                                <Ellipse.Style>
-                                                    <Style TargetType="Ellipse">
-                                                        <Setter Property="Fill" Value="{DynamicResource NeutralDotBrush}"/>
+                    <!-- PAGE 0: DISPLAY -->
+                    <TabItem>
+                        <ScrollViewer Style="{StaticResource PageFadeStyle}" VerticalScrollBarVisibility="Auto" Padding="0,0,10,0">
+                            <StackPanel MaxWidth="760" HorizontalAlignment="Stretch">
+                                <TextBlock Text="Display" Style="{StaticResource PageTitleStyle}"/>
+
+                                <!-- Connection Header Panel -->
+                                <Border Style="{StaticResource GroupPanelStyle}" Margin="0,0,0,6">
+                                    <DockPanel Style="{StaticResource RowPaddingStyle}" Margin="14,12">
+                                        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center" Margin="16,0,0,0">
+                                            <Button Style="{StaticResource SecondaryButtonStyle}" Content="Refresh"
+                                                    Command="{Binding RefreshCommand}" Margin="0,0,6,0"/>
+                                            <Button Content="Stop" Command="{Binding StopDisplayCommand}" Margin="0,0,6,0">
+                                                <Button.Style>
+                                                    <Style TargetType="Button" BasedOn="{StaticResource SecondaryButtonStyle}">
+                                                        <Setter Property="Visibility" Value="Collapsed"/>
                                                         <Style.Triggers>
-                                                            <DataTrigger Binding="{Binding ConnectionBadgeKind}" Value="Good">
-                                                                <Setter Property="Fill" Value="{DynamicResource SuccessBrush}"/>
-                                                            </DataTrigger>
-                                                            <DataTrigger Binding="{Binding ConnectionBadgeKind}" Value="Warn">
-                                                                <Setter Property="Fill" Value="{DynamicResource WarningBrush}"/>
-                                                            </DataTrigger>
-                                                            <DataTrigger Binding="{Binding ConnectionBadgeKind}" Value="Bad">
-                                                                <Setter Property="Fill" Value="{DynamicResource DangerBrush}"/>
+                                                            <DataTrigger Binding="{Binding CanStopDisplay}" Value="True">
+                                                                <Setter Property="Visibility" Value="Visible"/>
                                                             </DataTrigger>
                                                         </Style.Triggers>
                                                     </Style>
-                                                </Ellipse.Style>
-                                            </Ellipse>
-                                            <TextBlock Text="{Binding ConnectionHeadline}" FontSize="15" FontWeight="SemiBold"/>
+                                                </Button.Style>
+                                            </Button>
+                                            <Button Content="Start" Command="{Binding StartDisplayCommand}"
+                                                    IsEnabled="{Binding CanStartDisplay}" Margin="0,0,6,0">
+                                                <Button.Style>
+                                                    <Style TargetType="Button" BasedOn="{StaticResource PrimaryButtonStyle}">
+                                                        <Setter Property="Visibility" Value="Visible"/>
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{Binding CanStopDisplay}" Value="True">
+                                                                <Setter Property="Visibility" Value="Collapsed"/>
+                                                            </DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </Button.Style>
+                                            </Button>
+                                            <Button Content="Disconnect" Command="{Binding DisconnectCommand}">
+                                                <Button.Style>
+                                                    <Style TargetType="Button" BasedOn="{StaticResource SecondaryButtonStyle}">
+                                                        <Setter Property="Visibility" Value="Collapsed"/>
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{Binding CanDisconnect}" Value="True">
+                                                                <Setter Property="Visibility" Value="Visible"/>
+                                                            </DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </Button.Style>
+                                            </Button>
+                                            <Button Content="Connect" Command="{Binding ConnectCommand}"
+                                                    IsEnabled="{Binding CanConnect}">
+                                                <Button.Style>
+                                                    <Style TargetType="Button" BasedOn="{StaticResource PrimaryButtonStyle}">
+                                                        <Setter Property="Visibility" Value="Visible"/>
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{Binding CanDisconnect}" Value="True">
+                                                                <Setter Property="Visibility" Value="Collapsed"/>
+                                                            </DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </Button.Style>
+                                            </Button>
                                         </StackPanel>
-                                        <TextBlock FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" Margin="16,4,12,0" TextWrapping="Wrap">
-                                            <Run Text="{Binding DeviceName, Mode=OneWay}"/>
-                                            <Run Text="  ·  "/>
-                                            <Run Text="{Binding DisplaySummary, Mode=OneWay}"/>
-                                        </TextBlock>
-                                    </StackPanel>
-                                </DockPanel>
-                            </Border>
 
-                            <!-- One-time encrypted pairing confirmation (hidden when already paired) -->
-                            <Border Style="{StaticResource SettingCardStyle}" Padding="16,14"
-                                    Visibility="{Binding IsPairingPending, Converter={StaticResource BoolToVis}}">
-                                <DockPanel>
-                                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center" Margin="16,0,0,0">
-                                        <Button Style="{StaticResource SecondaryButtonStyle}" Content="Reject"
-                                                Command="{Binding RejectPairingCommand}" Margin="0,0,8,0"/>
-                                        <Button Style="{StaticResource PrimaryButtonStyle}" Content="Match"
-                                                Command="{Binding ApprovePairingCommand}"/>
-                                    </StackPanel>
-                                    <StackPanel VerticalAlignment="Center">
-                                        <TextBlock Text="Confirm encrypted USB pairing" Style="{StaticResource RowTitleStyle}"/>
-                                        <TextBlock FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,3,0,0" TextWrapping="Wrap">
-                                            <Run Text="Check that "/>
-                                            <Run Text="{Binding PairingDeviceLabel, Mode=OneWay}" FontWeight="SemiBold"/>
-                                            <Run Text=" shows this exact code:"/>
-                                        </TextBlock>
-                                        <TextBlock Text="{Binding PairingCodeFormatted}" FontSize="24" FontWeight="SemiBold"
-                                                   Margin="0,6,0,0" FontFamily="Consolas"/>
-                                    </StackPanel>
-                                </DockPanel>
-                            </Border>
-
-                            <!-- Automatic 1-click onboarding banner when a new Android phone doesn't have the app yet -->
-                            <Border Style="{StaticResource SettingCardStyle}" Padding="16,12"
-                                    Visibility="{Binding ShowInstallPhoneAppPrompt, Converter={StaticResource BoolToVis}}">
-                                <DockPanel>
-                                    <Button DockPanel.Dock="Right" Style="{StaticResource PrimaryButtonStyle}"
-                                            Content="{Binding InstallButtonText}"
-                                            Command="{Binding InstallPhoneAppCommand}"
-                                            IsEnabled="{Binding CanInstallPhoneApp}"
-                                            Margin="12,0,0,0" VerticalAlignment="Center"/>
-                                    <StackPanel VerticalAlignment="Center">
-                                        <TextBlock Text="DooScreen app is not installed on this phone" Style="{StaticResource RowTitleStyle}"/>
-                                        <TextBlock Text="Install it directly over USB with one click — works for any Android phone." Style="{StaticResource RowDescStyle}"/>
-                                    </StackPanel>
-                                </DockPanel>
-                            </Border>
-
-
-
-                            <!-- Driver / Duplicate mode warning (only when actually blocked) -->
-                            <Border Background="{DynamicResource BannerBgBrush}"
-                                    BorderBrush="{DynamicResource BannerBorderBrush}"
-                                    BorderThickness="1" CornerRadius="6" Padding="14,10" Margin="0,0,0,5">
-                                <Border.Style>
-                                    <Style TargetType="Border">
-                                        <Setter Property="Visibility" Value="Visible"/>
-                                        <Style.Triggers>
-                                            <DataTrigger Binding="{Binding BlockingBannerMessage}" Value="{x:Null}">
-                                                <Setter Property="Visibility" Value="Collapsed"/>
-                                            </DataTrigger>
-                                            <DataTrigger Binding="{Binding BlockingBannerMessage}" Value="">
-                                                <Setter Property="Visibility" Value="Collapsed"/>
-                                            </DataTrigger>
-                                        </Style.Triggers>
-                                    </Style>
-                                </Border.Style>
-                                <DockPanel>
-                                    <Button DockPanel.Dock="Right" Style="{StaticResource SecondaryButtonStyle}"
-                                            Content="Display settings" Command="{Binding OpenWindowsDisplaySettingsCommand}"
-                                            Margin="12,0,0,0" VerticalAlignment="Center"/>
-                                    <TextBlock Text="{Binding BlockingBannerMessage}" TextWrapping="Wrap" VerticalAlignment="Center" FontSize="12.5"/>
-                                </DockPanel>
-                            </Border>
-
-                            <!-- Screen layout -->
-                            <TextBlock Text="Screen layout" Style="{StaticResource SectionHeadingStyle}"/>
-                            <Border Style="{StaticResource SettingCardStyle}">
-                                <DockPanel>
-                                    <Grid DockPanel.Dock="Left" Width="172" Height="56" Margin="0,0,20,0" VerticalAlignment="Center">
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="*"/>
-                                            <ColumnDefinition Width="6"/>
-                                            <ColumnDefinition Width="*"/>
-                                        </Grid.ColumnDefinitions>
-                                        <Border Grid.Column="{Binding LaptopBoxColumn}"
-                                                Background="{DynamicResource MonitorBoxBrush}"
-                                                BorderBrush="{DynamicResource MonitorBoxBorderBrush}"
-                                                BorderThickness="1" CornerRadius="5">
-                                            <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
-                                                <TextBlock Text="Laptop" FontSize="11.5" FontWeight="SemiBold" HorizontalAlignment="Center"/>
-                                                <TextBlock Text="Main" FontSize="10" Foreground="{DynamicResource TextMutedBrush}" HorizontalAlignment="Center"/>
+                                        <StackPanel VerticalAlignment="Center">
+                                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                                <Ellipse Width="6.5" Height="6.5" Margin="0,1,8,0" VerticalAlignment="Center">
+                                                    <Ellipse.Style>
+                                                        <Style TargetType="Ellipse">
+                                                            <Setter Property="Fill" Value="{DynamicResource NeutralDotBrush}"/>
+                                                            <Style.Triggers>
+                                                                <DataTrigger Binding="{Binding ConnectionBadgeKind}" Value="Good">
+                                                                    <Setter Property="Fill" Value="{DynamicResource SuccessBrush}"/>
+                                                                </DataTrigger>
+                                                                <DataTrigger Binding="{Binding ConnectionBadgeKind}" Value="Warn">
+                                                                    <Setter Property="Fill" Value="{DynamicResource WarningBrush}"/>
+                                                                </DataTrigger>
+                                                                <DataTrigger Binding="{Binding ConnectionBadgeKind}" Value="Bad">
+                                                                    <Setter Property="Fill" Value="{DynamicResource DangerBrush}"/>
+                                                                </DataTrigger>
+                                                            </Style.Triggers>
+                                                        </Style>
+                                                    </Ellipse.Style>
+                                                </Ellipse>
+                                                <TextBlock Text="{Binding ConnectionHeadline}" FontSize="13.5" FontWeight="SemiBold"/>
                                             </StackPanel>
-                                        </Border>
-                                        <Border Grid.Column="{Binding PhoneBoxColumn}"
-                                                Background="{DynamicResource MonitorBoxActiveBrush}"
-                                                BorderBrush="{DynamicResource AccentBrush}"
-                                                BorderThickness="1.2" CornerRadius="5" Height="40" VerticalAlignment="Center">
-                                            <TextBlock Text="Phone" FontSize="11" FontWeight="SemiBold" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                                        </Border>
-                                    </Grid>
+                                            <TextBlock FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}" Margin="14.5,3,12,0" FontFamily="Cascadia Mono, Consolas, Segoe UI">
+                                                <Run Text="{Binding DeviceName, Mode=OneWay}"/>
+                                                <Run Text="  ·  "/>
+                                                <Run Text="{Binding DisplaySummary, Mode=OneWay}"/>
+                                            </TextBlock>
+                                        </StackPanel>
+                                    </DockPanel>
+                                </Border>
 
-                                    <StackPanel VerticalAlignment="Center">
-                                        <DockPanel Margin="0,0,0,10">
-                                            <Border DockPanel.Dock="Right" Style="{StaticResource SegmentContainerStyle}" Margin="12,0,0,0">
+                                <!-- One-time encrypted pairing confirmation -->
+                                <Border Style="{StaticResource GroupPanelStyle}" Margin="0,0,0,6"
+                                        BorderBrush="{DynamicResource StrongBorderBrush}"
+                                        Visibility="{Binding IsPairingPending, Converter={StaticResource BoolToVis}}">
+                                    <DockPanel Margin="14,12">
+                                        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center" Margin="16,0,0,0">
+                                            <Button Style="{StaticResource SecondaryButtonStyle}" Content="Reject"
+                                                    Command="{Binding RejectPairingCommand}" Margin="0,0,6,0"/>
+                                            <Button Style="{StaticResource PrimaryButtonStyle}" Content="Match"
+                                                    Command="{Binding ApprovePairingCommand}"/>
+                                        </StackPanel>
+                                        <StackPanel VerticalAlignment="Center">
+                                            <TextBlock Text="Verify pairing code" Style="{StaticResource RowTitleStyle}" FontWeight="SemiBold"/>
+                                            <TextBlock FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,2,0,0">
+                                                <Run Text="Confirm "/>
+                                                <Run Text="{Binding PairingDeviceLabel, Mode=OneWay}" FontWeight="SemiBold"/>
+                                                <Run Text=" displays:"/>
+                                            </TextBlock>
+                                            <TextBlock Text="{Binding PairingCodeFormatted}" FontSize="20" FontWeight="SemiBold"
+                                                       Margin="0,4,0,0" FontFamily="Cascadia Mono, Consolas"/>
+                                        </StackPanel>
+                                    </DockPanel>
+                                </Border>
+
+                                <!-- Android app install banner -->
+                                <Border Style="{StaticResource GroupPanelStyle}" Margin="0,0,0,6"
+                                        Visibility="{Binding ShowInstallPhoneAppPrompt, Converter={StaticResource BoolToVis}}">
+                                    <DockPanel Margin="14,10">
+                                        <Button DockPanel.Dock="Right" Style="{StaticResource PrimaryButtonStyle}"
+                                                Content="{Binding InstallButtonText}"
+                                                Command="{Binding InstallPhoneAppCommand}"
+                                                IsEnabled="{Binding CanInstallPhoneApp}"
+                                                Margin="12,0,0,0" VerticalAlignment="Center"/>
+                                        <StackPanel VerticalAlignment="Center">
+                                            <TextBlock Text="Android client missing" Style="{StaticResource RowTitleStyle}" FontWeight="SemiBold"/>
+                                            <TextBlock Text="Deploy DooScreen APK to the connected phone over USB." Style="{StaticResource RowDescStyle}"/>
+                                        </StackPanel>
+                                    </DockPanel>
+                                </Border>
+
+                                <!-- Driver / Duplicate mode notice -->
+                                <Border Background="{DynamicResource BannerBgBrush}"
+                                        BorderBrush="{DynamicResource BannerBorderBrush}"
+                                        BorderThickness="1" CornerRadius="5" Padding="14,9" Margin="0,0,0,4">
+                                    <Border.Style>
+                                        <Style TargetType="Border">
+                                            <Setter Property="Visibility" Value="Visible"/>
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding BlockingBannerMessage}" Value="{x:Null}">
+                                                    <Setter Property="Visibility" Value="Collapsed"/>
+                                                </DataTrigger>
+                                                <DataTrigger Binding="{Binding BlockingBannerMessage}" Value="">
+                                                    <Setter Property="Visibility" Value="Collapsed"/>
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </Border.Style>
+                                    <DockPanel>
+                                        <Button DockPanel.Dock="Right" Style="{StaticResource SecondaryButtonStyle}"
+                                                Content="Display settings" Command="{Binding OpenWindowsDisplaySettingsCommand}"
+                                                Margin="12,0,0,0" VerticalAlignment="Center" MinHeight="25" Padding="9,3" FontSize="11.5"/>
+                                        <TextBlock Text="{Binding BlockingBannerMessage}" TextWrapping="Wrap" VerticalAlignment="Center" FontSize="12"/>
+                                    </DockPanel>
+                                </Border>
+
+                                <!-- Layout -->
+                                <TextBlock Text="Layout" Style="{StaticResource SectionHeadingStyle}"/>
+                                <Border Style="{StaticResource GroupPanelStyle}">
+                                    <StackPanel>
+                                        <DockPanel Margin="14,12">
+                                            <Grid DockPanel.Dock="Left" Width="154" Height="48" Margin="0,0,18,0" VerticalAlignment="Center">
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="*"/>
+                                                    <ColumnDefinition Width="5"/>
+                                                    <ColumnDefinition Width="*"/>
+                                                </Grid.ColumnDefinitions>
+                                                <Border Grid.Column="{Binding LaptopBoxColumn}"
+                                                        Background="{DynamicResource MonitorBoxBrush}"
+                                                        BorderBrush="{DynamicResource MonitorBoxBorderBrush}"
+                                                        BorderThickness="1" CornerRadius="3">
+                                                    <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
+                                                        <TextBlock Text="1" FontSize="11.5" FontWeight="SemiBold" FontFamily="Cascadia Mono, Consolas" HorizontalAlignment="Center"/>
+                                                        <TextBlock Text="Laptop" FontSize="10" Foreground="{DynamicResource TextMutedBrush}" HorizontalAlignment="Center"/>
+                                                    </StackPanel>
+                                                </Border>
+                                                <Border Grid.Column="{Binding PhoneBoxColumn}"
+                                                        Background="{DynamicResource MonitorBoxActiveBrush}"
+                                                        BorderBrush="{DynamicResource StrongBorderBrush}"
+                                                        BorderThickness="1" CornerRadius="3" Height="34" VerticalAlignment="Center">
+                                                    <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
+                                                        <TextBlock Text="2" FontSize="10.5" FontWeight="SemiBold" FontFamily="Cascadia Mono, Consolas" HorizontalAlignment="Center"/>
+                                                        <TextBlock Text="Phone" FontSize="9.5" Foreground="{DynamicResource TextSecondaryBrush}" HorizontalAlignment="Center"/>
+                                                    </StackPanel>
+                                                </Border>
+                                            </Grid>
+
+                                            <StackPanel VerticalAlignment="Center">
+                                                <DockPanel>
+                                                    <Border DockPanel.Dock="Right" Style="{StaticResource SegmentContainerStyle}">
+                                                        <StackPanel Orientation="Horizontal">
+                                                            <RadioButton Style="{StaticResource SegmentedButtonStyle}" Content="Left" Width="56"
+                                                                         GroupName="Side" IsChecked="{Binding IsPositionLeft, Mode=OneWay}"
+                                                                         Command="{Binding SetPositionCommand}" CommandParameter="Left"/>
+                                                            <RadioButton Style="{StaticResource SegmentedButtonStyle}" Content="Right" Width="56"
+                                                                         GroupName="Side" IsChecked="{Binding IsPositionRight, Mode=OneWay}"
+                                                                         Command="{Binding SetPositionCommand}" CommandParameter="Right"/>
+                                                        </StackPanel>
+                                                    </Border>
+                                                    <StackPanel VerticalAlignment="Center" Margin="0,0,12,0">
+                                                        <TextBlock Text="Position" Style="{StaticResource RowTitleStyle}"/>
+                                                        <TextBlock Text="{Binding PositionSummary}" Style="{StaticResource RowDescStyle}"/>
+                                                    </StackPanel>
+                                                </DockPanel>
+                                            </StackPanel>
+                                        </DockPanel>
+                                        <Border Style="{StaticResource RowDividerStyle}"/>
+                                        <DockPanel Style="{StaticResource RowPaddingStyle}">
+                                            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                                                <Button Style="{StaticResource SecondaryButtonStyle}" Content="Extend"
+                                                        Command="{Binding EnableExtendModeCommand}" Margin="0,0,6,0" MinHeight="25" Padding="10,3" FontSize="11.5"/>
+                                                <Button Style="{StaticResource SecondaryButtonStyle}" Content="Laptop only"
+                                                        Command="{Binding SwitchLaptopOnlyCommand}" Margin="0,0,6,0" MinHeight="25" Padding="10,3" FontSize="11.5"/>
+                                                <Button Style="{StaticResource SecondaryButtonStyle}" Content="Rescue windows"
+                                                        Command="{Binding RescueWindowsCommand}" MinHeight="25" Padding="10,3" FontSize="11.5"/>
+                                            </StackPanel>
+                                            <TextBlock Text="Windows topology" Style="{StaticResource RowTitleStyle}" VerticalAlignment="Center"/>
+                                        </DockPanel>
+                                    </StackPanel>
+                                </Border>
+
+                                <!-- Taskbar & Power -->
+                                <TextBlock Text="Desktop" Style="{StaticResource SectionHeadingStyle}"/>
+                                <Border Style="{StaticResource GroupPanelStyle}">
+                                    <StackPanel>
+                                        <DockPanel Style="{StaticResource RowPaddingStyle}">
+                                            <CheckBox DockPanel.Dock="Right" Style="{StaticResource Win11ToggleStyle}" IsChecked="{Binding ShowTaskbarOnPhone}"/>
+                                            <StackPanel Margin="0,0,16,0" VerticalAlignment="Center">
+                                                <TextBlock Text="Show taskbar on phone" Style="{StaticResource RowTitleStyle}"/>
+                                                <TextBlock Text="Sets MMTaskbarEnabled for secondary monitors." Style="{StaticResource RowDescStyle}"/>
+                                            </StackPanel>
+                                        </DockPanel>
+                                        <Border Style="{StaticResource RowDividerStyle}"/>
+                                        <DockPanel Style="{StaticResource RowPaddingStyle}">
+                                            <CheckBox DockPanel.Dock="Right" Style="{StaticResource Win11ToggleStyle}" IsChecked="{Binding ShowPhoneAppsOnLaptopTaskbar}"/>
+                                            <StackPanel Margin="0,0,16,0" VerticalAlignment="Center">
+                                                <TextBlock Text="Show phone windows on primary taskbar" Style="{StaticResource RowTitleStyle}"/>
+                                                <TextBlock Text="Controls MMTaskbarMode grouping." Style="{StaticResource RowDescStyle}"/>
+                                            </StackPanel>
+                                        </DockPanel>
+                                        <Border Style="{StaticResource RowDividerStyle}"/>
+                                        <DockPanel Style="{StaticResource RowPaddingStyle}">
+                                            <CheckBox DockPanel.Dock="Right" Style="{StaticResource Win11ToggleStyle}" IsChecked="{Binding SyncWithLaptopPower}"/>
+                                            <StackPanel Margin="0,0,16,0" VerticalAlignment="Center">
+                                                <TextBlock Text="Follow laptop display power state" Style="{StaticResource RowTitleStyle}"/>
+                                                <TextBlock Text="Pauses stream when primary panel sleeps; resumes on wake." Style="{StaticResource RowDescStyle}"/>
+                                            </StackPanel>
+                                        </DockPanel>
+                                    </StackPanel>
+                                </Border>
+
+                                <!-- Output & Encoding -->
+                                <TextBlock Text="Output" Style="{StaticResource SectionHeadingStyle}"/>
+                                <Border Style="{StaticResource GroupPanelStyle}" Margin="0,0,0,8">
+                                    <StackPanel>
+                                        <DockPanel Style="{StaticResource RowPaddingStyle}">
+                                            <CheckBox DockPanel.Dock="Right" Style="{StaticResource Win11ToggleStyle}" IsChecked="{Binding ImmersiveFullScreenOnPhone}"/>
+                                            <StackPanel Margin="0,0,16,0" VerticalAlignment="Center">
+                                                <TextBlock Text="Immersive full screen" Style="{StaticResource RowTitleStyle}"/>
+                                                <TextBlock Text="Hides Android status and navigation bars." Style="{StaticResource RowDescStyle}"/>
+                                            </StackPanel>
+                                        </DockPanel>
+                                        <Border Style="{StaticResource RowDividerStyle}"/>
+                                        <DockPanel Style="{StaticResource RowPaddingStyle}">
+                                            <Border DockPanel.Dock="Right" Style="{StaticResource SegmentContainerStyle}">
                                                 <StackPanel Orientation="Horizontal">
-                                                    <RadioButton Style="{StaticResource SegmentedButtonStyle}" Content="Left" Width="62"
-                                                                 GroupName="Side" IsChecked="{Binding IsPositionLeft, Mode=OneWay}"
-                                                                 Command="{Binding SetPositionCommand}" CommandParameter="Left"/>
-                                                    <RadioButton Style="{StaticResource SegmentedButtonStyle}" Content="Right" Width="62"
-                                                                 GroupName="Side" IsChecked="{Binding IsPositionRight, Mode=OneWay}"
-                                                                 Command="{Binding SetPositionCommand}" CommandParameter="Right"/>
+                                                    <RadioButton Style="{StaticResource SegmentedButtonStyle}" Content="Fit" Width="54"
+                                                                 GroupName="Scale" IsChecked="{Binding IsScaleFit, Mode=OneWay}"
+                                                                 Command="{Binding SetScaleModeCommand}" CommandParameter="Fit"/>
+                                                    <RadioButton Style="{StaticResource SegmentedButtonStyle}" Content="Fill" Width="54"
+                                                                 GroupName="Scale" IsChecked="{Binding IsScaleFill, Mode=OneWay}"
+                                                                 Command="{Binding SetScaleModeCommand}" CommandParameter="Fill"/>
                                                 </StackPanel>
                                             </Border>
-                                            <StackPanel VerticalAlignment="Center">
-                                                <TextBlock Text="Phone side" Style="{StaticResource RowTitleStyle}"/>
-                                                <TextBlock Text="{Binding PositionSummary}" Style="{StaticResource RowDescStyle}"/>
+                                            <TextBlock Text="Scaling" Style="{StaticResource RowTitleStyle}" VerticalAlignment="Center"/>
+                                        </DockPanel>
+                                        <Border Style="{StaticResource RowDividerStyle}"/>
+                                        <DockPanel Style="{StaticResource RowPaddingStyle}">
+                                            <Border DockPanel.Dock="Right" Style="{StaticResource SegmentContainerStyle}">
+                                                <StackPanel Orientation="Horizontal">
+                                                    <RadioButton Style="{StaticResource SegmentedButtonStyle}" Content="Auto"
+                                                                 GroupName="Orient" IsChecked="{Binding IsOrientAuto, Mode=OneWay}"
+                                                                 Command="{Binding SetOrientationCommand}" CommandParameter="Auto"/>
+                                                    <RadioButton Style="{StaticResource SegmentedButtonStyle}" Content="Normal"
+                                                                 GroupName="Orient" IsChecked="{Binding IsOrientNormal, Mode=OneWay}"
+                                                                 Command="{Binding SetOrientationCommand}" CommandParameter="Landscape"/>
+                                                    <RadioButton Style="{StaticResource SegmentedButtonStyle}" Content="180°"
+                                                                 GroupName="Orient" IsChecked="{Binding IsOrientFlipped, Mode=OneWay}"
+                                                                 Command="{Binding SetOrientationCommand}" CommandParameter="ReverseLandscape"/>
+                                                </StackPanel>
+                                            </Border>
+                                            <TextBlock Text="Orientation" Style="{StaticResource RowTitleStyle}" VerticalAlignment="Center"/>
+                                        </DockPanel>
+                                        <Border Style="{StaticResource RowDividerStyle}"/>
+                                        <DockPanel Style="{StaticResource RowPaddingStyle}">
+                                            <Border DockPanel.Dock="Right" Style="{StaticResource SegmentContainerStyle}">
+                                                <StackPanel Orientation="Horizontal">
+                                                    <RadioButton Style="{StaticResource SegmentedButtonStyle}" Content="Normal"
+                                                                 GroupName="Cursor" IsChecked="{Binding IsCursorNormal, Mode=OneWay}"
+                                                                 Command="{Binding SetCursorModeCommand}" CommandParameter="Normal"/>
+                                                    <RadioButton Style="{StaticResource SegmentedButtonStyle}" Content="Large"
+                                                                 GroupName="Cursor" IsChecked="{Binding IsCursorLarge, Mode=OneWay}"
+                                                                 Command="{Binding SetCursorModeCommand}" CommandParameter="Large"/>
+                                                    <RadioButton Style="{StaticResource SegmentedButtonStyle}" Content="Ring"
+                                                                 GroupName="Cursor" IsChecked="{Binding IsCursorHighlight, Mode=OneWay}"
+                                                                 Command="{Binding SetCursorModeCommand}" CommandParameter="Highlight"/>
+                                                </StackPanel>
+                                            </Border>
+                                            <TextBlock Text="Pointer rendering" Style="{StaticResource RowTitleStyle}" VerticalAlignment="Center"/>
+                                        </DockPanel>
+                                        <Border Style="{StaticResource RowDividerStyle}"/>
+                                        <DockPanel Style="{StaticResource RowPaddingStyle}">
+                                            <Border DockPanel.Dock="Right" Style="{StaticResource SegmentContainerStyle}">
+                                                <StackPanel Orientation="Horizontal">
+                                                    <RadioButton Style="{StaticResource SegmentedButtonStyle}" Content="30 fps" Width="60"
+                                                                 GroupName="Fps" IsChecked="{Binding IsFps30, Mode=OneWay}"
+                                                                 Command="{Binding SetFpsCommand}" CommandParameter="30"/>
+                                                    <RadioButton Style="{StaticResource SegmentedButtonStyle}" Content="60 fps" Width="60"
+                                                                 GroupName="Fps" IsChecked="{Binding IsFps60, Mode=OneWay}"
+                                                                 Command="{Binding SetFpsCommand}" CommandParameter="60"/>
+                                                </StackPanel>
+                                            </Border>
+                                            <TextBlock Text="Refresh cap" Style="{StaticResource RowTitleStyle}" VerticalAlignment="Center"/>
+                                        </DockPanel>
+                                        <Border Style="{StaticResource RowDividerStyle}"/>
+                                        <DockPanel Style="{StaticResource RowPaddingStyle}">
+                                            <Border DockPanel.Dock="Right" Style="{StaticResource SegmentContainerStyle}">
+                                                <StackPanel Orientation="Horizontal">
+                                                    <RadioButton Style="{StaticResource SegmentedButtonStyle}" Content="Auto"
+                                                                 GroupName="Zoom" IsChecked="{Binding IsZoomAuto, Mode=OneWay}"
+                                                                 Command="{Binding SetZoomCommand}" CommandParameter="Auto"/>
+                                                    <RadioButton Style="{StaticResource SegmentedButtonStyle}" Content="Huge"
+                                                                 GroupName="Zoom" IsChecked="{Binding IsZoomSuperLarge, Mode=OneWay}"
+                                                                 Command="{Binding SetZoomCommand}" CommandParameter="SuperLarge"/>
+                                                    <RadioButton Style="{StaticResource SegmentedButtonStyle}" Content="Large"
+                                                                 GroupName="Zoom" IsChecked="{Binding IsZoomExtraLarge, Mode=OneWay}"
+                                                                 Command="{Binding SetZoomCommand}" CommandParameter="ExtraLarge"/>
+                                                    <RadioButton Style="{StaticResource SegmentedButtonStyle}" Content="Medium"
+                                                                 GroupName="Zoom" IsChecked="{Binding IsZoomLarge, Mode=OneWay}"
+                                                                 Command="{Binding SetZoomCommand}" CommandParameter="Large"/>
+                                                    <RadioButton Style="{StaticResource SegmentedButtonStyle}" Content="Sharp"
+                                                                 GroupName="Zoom" IsChecked="{Binding IsZoomNative, Mode=OneWay}"
+                                                                 Command="{Binding SetZoomCommand}" CommandParameter="NativeSharp"/>
+                                                </StackPanel>
+                                            </Border>
+                                            <StackPanel Margin="0,0,16,0" VerticalAlignment="Center">
+                                                <TextBlock Text="UI scale" Style="{StaticResource RowTitleStyle}"/>
+                                                <TextBlock Text="{Binding ZoomHint}" Style="{StaticResource RowDescStyle}"/>
                                             </StackPanel>
                                         </DockPanel>
-
-                                        <DockPanel>
-                                            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center" Margin="12,0,0,0">
-                                                <Button Style="{StaticResource SecondaryButtonStyle}" Content="Extend"
-                                                        Command="{Binding EnableExtendModeCommand}" Margin="0,0,6,0" MinHeight="28" Padding="11,4"/>
-                                                <Button Style="{StaticResource SecondaryButtonStyle}" Content="Laptop only"
-                                                        Command="{Binding SwitchLaptopOnlyCommand}" Margin="0,0,6,0" MinHeight="28" Padding="11,4"/>
-                                                <Button Style="{StaticResource SecondaryButtonStyle}" Content="Bring windows back"
-                                                        Command="{Binding RescueWindowsCommand}" MinHeight="28" Padding="11,4"/>
+                                        <Border Style="{StaticResource RowDividerStyle}"/>
+                                        <DockPanel Style="{StaticResource RowPaddingStyle}">
+                                            <Border DockPanel.Dock="Right" Style="{StaticResource SegmentContainerStyle}">
+                                                <StackPanel Orientation="Horizontal">
+                                                    <RadioButton Style="{StaticResource SegmentedButtonStyle}" Content="Auto"
+                                                                 GroupName="Qual" IsChecked="{Binding IsQualityAuto, Mode=OneWay}"
+                                                                 Command="{Binding SetQualityCommand}" CommandParameter="Auto"/>
+                                                    <RadioButton Style="{StaticResource SegmentedButtonStyle}" Content="Smooth"
+                                                                 GroupName="Qual" IsChecked="{Binding IsQualityPerformance, Mode=OneWay}"
+                                                                 Command="{Binding SetQualityCommand}" CommandParameter="Performance"/>
+                                                    <RadioButton Style="{StaticResource SegmentedButtonStyle}" Content="Balanced"
+                                                                 GroupName="Qual" IsChecked="{Binding IsQualityBalanced, Mode=OneWay}"
+                                                                 Command="{Binding SetQualityCommand}" CommandParameter="Balanced"/>
+                                                    <RadioButton Style="{StaticResource SegmentedButtonStyle}" Content="High"
+                                                                 GroupName="Qual" IsChecked="{Binding IsQualityHigh, Mode=OneWay}"
+                                                                 Command="{Binding SetQualityCommand}" CommandParameter="HighQuality"/>
+                                                </StackPanel>
+                                            </Border>
+                                            <StackPanel Margin="0,0,16,0" VerticalAlignment="Center">
+                                                <TextBlock Text="Bitrate profile" Style="{StaticResource RowTitleStyle}"/>
+                                                <TextBlock Text="{Binding QualityHint}" Style="{StaticResource RowDescStyle}"/>
                                             </StackPanel>
-                                            <TextBlock Text="Display mode" Style="{StaticResource RowDescStyle}" VerticalAlignment="Center"/>
                                         </DockPanel>
                                     </StackPanel>
-                                </DockPanel>
-                            </Border>
+                                </Border>
+                            </StackPanel>
+                        </ScrollViewer>
+                    </TabItem>
 
+                    <!-- PAGE 1: OPTIONS -->
+                    <TabItem>
+                        <ScrollViewer Style="{StaticResource PageFadeStyle}" VerticalScrollBarVisibility="Auto" Padding="0,0,10,0">
+                            <StackPanel MaxWidth="760" HorizontalAlignment="Stretch">
+                                <TextBlock Text="Options" Style="{StaticResource PageTitleStyle}"/>
 
-
-                            <!-- Taskbar -->
-                            <TextBlock Text="Taskbar" Style="{StaticResource SectionHeadingStyle}"/>
-                            <Border Style="{StaticResource SettingCardStyle}">
-                                <DockPanel>
-                                    <CheckBox DockPanel.Dock="Right" Style="{StaticResource Win11ToggleStyle}"
-                                              IsChecked="{Binding ShowTaskbarOnPhone}"/>
-                                    <StackPanel Margin="0,0,16,0" VerticalAlignment="Center">
-                                        <TextBlock Text="Show taskbar on phone" Style="{StaticResource RowTitleStyle}"/>
-                                        <TextBlock Text="Turn off to keep only one taskbar on your laptop." Style="{StaticResource RowDescStyle}"/>
-                                    </StackPanel>
-                                </DockPanel>
-                            </Border>
-
-
-                            <Border Style="{StaticResource SettingCardStyle}">
-                                <DockPanel>
-                                    <CheckBox DockPanel.Dock="Right" Style="{StaticResource Win11ToggleStyle}"
-                                              IsChecked="{Binding ShowPhoneAppsOnLaptopTaskbar}"/>
-                                    <StackPanel Margin="0,0,16,0" VerticalAlignment="Center">
-                                        <TextBlock Text="Show phone apps on laptop taskbar" Style="{StaticResource RowTitleStyle}"/>
-                                        <TextBlock Text="Off keeps laptop and phone app icons separate." Style="{StaticResource RowDescStyle}"/>
-                                    </StackPanel>
-                                </DockPanel>
-                            </Border>
-
-
-
-                            <!-- Power & Sleep Sync -->
-                            <TextBlock Text="Power" Style="{StaticResource SectionHeadingStyle}"/>
-                            <Border Style="{StaticResource SettingCardStyle}">
-                                <DockPanel>
-                                    <CheckBox DockPanel.Dock="Right" Style="{StaticResource Win11ToggleStyle}"
-                                              IsChecked="{Binding SyncWithLaptopPower}"/>
-                                    <StackPanel Margin="0,0,16,0" VerticalAlignment="Center">
-                                        <TextBlock Text="Sleep phone display with laptop" Style="{StaticResource RowTitleStyle}"/>
-                                        <TextBlock Text="Stops phone streaming when laptop screen turns off, and resumes when it wakes." Style="{StaticResource RowDescStyle}"/>
-                                    </StackPanel>
-                                </DockPanel>
-                            </Border>
-
-
-
-                            <!-- Phone screen -->
-                            <TextBlock Text="Phone screen" Style="{StaticResource SectionHeadingStyle}"/>
-                            <Border Style="{StaticResource SettingCardStyle}">
-                                <DockPanel>
-                                    <CheckBox DockPanel.Dock="Right" Style="{StaticResource Win11ToggleStyle}"
-                                              IsChecked="{Binding ImmersiveFullScreenOnPhone}"/>
-                                    <StackPanel Margin="0,0,16,0" VerticalAlignment="Center">
-                                        <TextBlock Text="Full screen on phone" Style="{StaticResource RowTitleStyle}"/>
-                                        <TextBlock Text="Hide phone time, battery, and navigation buttons." Style="{StaticResource RowDescStyle}"/>
-                                    </StackPanel>
-                                </DockPanel>
-                            </Border>
-
-
-                            <Border Style="{StaticResource SettingCardStyle}">
-                                <DockPanel>
-                                    <Border DockPanel.Dock="Right" Style="{StaticResource SegmentContainerStyle}">
-                                        <StackPanel Orientation="Horizontal">
-                                            <RadioButton Style="{StaticResource SegmentedButtonStyle}" Content="Fit" Width="62"
-                                                         GroupName="Scale" IsChecked="{Binding IsScaleFit, Mode=OneWay}"
-                                                         Command="{Binding SetScaleModeCommand}" CommandParameter="Fit"/>
-                                            <RadioButton Style="{StaticResource SegmentedButtonStyle}" Content="Fill" Width="62"
-                                                         GroupName="Scale" IsChecked="{Binding IsScaleFill, Mode=OneWay}"
-                                                         Command="{Binding SetScaleModeCommand}" CommandParameter="Fill"/>
-                                        </StackPanel>
-                                    </Border>
-                                    <StackPanel Margin="0,0,16,0" VerticalAlignment="Center">
-                                        <TextBlock Text="Screen fit" Style="{StaticResource RowTitleStyle}"/>
-                                        <TextBlock Text="Fit keeps everything visible. Fill covers the whole screen." Style="{StaticResource RowDescStyle}"/>
-                                    </StackPanel>
-                                </DockPanel>
-                            </Border>
-
-
-                            <Border Style="{StaticResource SettingCardStyle}">
-                                <DockPanel>
-                                    <Border DockPanel.Dock="Right" Style="{StaticResource SegmentContainerStyle}">
-                                        <StackPanel Orientation="Horizontal">
-                                            <RadioButton Style="{StaticResource SegmentedButtonStyle}" Content="Auto"
-                                                         GroupName="Orient" IsChecked="{Binding IsOrientAuto, Mode=OneWay}"
-                                                         Command="{Binding SetOrientationCommand}" CommandParameter="Auto"/>
-                                            <RadioButton Style="{StaticResource SegmentedButtonStyle}" Content="Normal"
-                                                         GroupName="Orient" IsChecked="{Binding IsOrientNormal, Mode=OneWay}"
-                                                         Command="{Binding SetOrientationCommand}" CommandParameter="Landscape"/>
-                                            <RadioButton Style="{StaticResource SegmentedButtonStyle}" Content="Flip 180°"
-                                                         GroupName="Orient" IsChecked="{Binding IsOrientFlipped, Mode=OneWay}"
-                                                         Command="{Binding SetOrientationCommand}" CommandParameter="ReverseLandscape"/>
-                                        </StackPanel>
-                                    </Border>
-                                    <StackPanel Margin="0,0,16,0" VerticalAlignment="Center">
-                                        <TextBlock Text="Phone rotation" Style="{StaticResource RowTitleStyle}"/>
-                                        <TextBlock Text="Flip 180° to place your USB cable on the comfortable side." Style="{StaticResource RowDescStyle}"/>
-                                    </StackPanel>
-                                </DockPanel>
-                            </Border>
-
-
-                            <Border Style="{StaticResource SettingCardStyle}">
-                                <DockPanel>
-                                    <Border DockPanel.Dock="Right" Style="{StaticResource SegmentContainerStyle}">
-                                        <StackPanel Orientation="Horizontal">
-                                            <RadioButton Style="{StaticResource SegmentedButtonStyle}" Content="Normal"
-                                                         GroupName="Cursor" IsChecked="{Binding IsCursorNormal, Mode=OneWay}"
-                                                         Command="{Binding SetCursorModeCommand}" CommandParameter="Normal"/>
-                                            <RadioButton Style="{StaticResource SegmentedButtonStyle}" Content="Large"
-                                                         GroupName="Cursor" IsChecked="{Binding IsCursorLarge, Mode=OneWay}"
-                                                         Command="{Binding SetCursorModeCommand}" CommandParameter="Large"/>
-                                            <RadioButton Style="{StaticResource SegmentedButtonStyle}" Content="Highlight"
-                                                         GroupName="Cursor" IsChecked="{Binding IsCursorHighlight, Mode=OneWay}"
-                                                         Command="{Binding SetCursorModeCommand}" CommandParameter="Highlight"/>
-                                        </StackPanel>
-                                    </Border>
-                                    <StackPanel Margin="0,0,16,0" VerticalAlignment="Center">
-                                        <TextBlock Text="Mouse cursor on phone" Style="{StaticResource RowTitleStyle}"/>
-                                        <TextBlock Text="Make the pointer easier to spot on a small screen." Style="{StaticResource RowDescStyle}"/>
-                                    </StackPanel>
-                                </DockPanel>
-                            </Border>
-
-
-                            <Border Style="{StaticResource SettingCardStyle}">
-                                <DockPanel>
-                                    <Border DockPanel.Dock="Right" Style="{StaticResource SegmentContainerStyle}">
-                                        <StackPanel Orientation="Horizontal">
-                                            <RadioButton Style="{StaticResource SegmentedButtonStyle}" Content="30 fps" Width="66"
-                                                         GroupName="Fps" IsChecked="{Binding IsFps30, Mode=OneWay}"
-                                                         Command="{Binding SetFpsCommand}" CommandParameter="30"/>
-                                            <RadioButton Style="{StaticResource SegmentedButtonStyle}" Content="60 fps" Width="66"
-                                                         GroupName="Fps" IsChecked="{Binding IsFps60, Mode=OneWay}"
-                                                         Command="{Binding SetFpsCommand}" CommandParameter="60"/>
-                                        </StackPanel>
-                                    </Border>
-                                    <StackPanel Margin="0,0,16,0" VerticalAlignment="Center">
-                                        <TextBlock Text="Frame rate" Style="{StaticResource RowTitleStyle}"/>
-                                        <TextBlock Text="30 fps saves battery on any phone. 60 fps is smoother." Style="{StaticResource RowDescStyle}"/>
-                                    </StackPanel>
-                                </DockPanel>
-                            </Border>
-
-
-                            <Border Style="{StaticResource SettingCardStyle}">
-                                <DockPanel>
-                                    <Border DockPanel.Dock="Right" Style="{StaticResource SegmentContainerStyle}">
-                                        <StackPanel Orientation="Horizontal">
-                                            <RadioButton Style="{StaticResource SegmentedButtonStyle}" Content="Auto"
-                                                         GroupName="Zoom" IsChecked="{Binding IsZoomAuto, Mode=OneWay}"
-                                                         Command="{Binding SetZoomCommand}" CommandParameter="Auto"/>
-                                            <RadioButton Style="{StaticResource SegmentedButtonStyle}" Content="Huge"
-                                                         GroupName="Zoom" IsChecked="{Binding IsZoomSuperLarge, Mode=OneWay}"
-                                                         Command="{Binding SetZoomCommand}" CommandParameter="SuperLarge"/>
-                                            <RadioButton Style="{StaticResource SegmentedButtonStyle}" Content="Large"
-                                                         GroupName="Zoom" IsChecked="{Binding IsZoomExtraLarge, Mode=OneWay}"
-                                                         Command="{Binding SetZoomCommand}" CommandParameter="ExtraLarge"/>
-                                            <RadioButton Style="{StaticResource SegmentedButtonStyle}" Content="Medium"
-                                                         GroupName="Zoom" IsChecked="{Binding IsZoomLarge, Mode=OneWay}"
-                                                         Command="{Binding SetZoomCommand}" CommandParameter="Large"/>
-                                            <RadioButton Style="{StaticResource SegmentedButtonStyle}" Content="Sharp"
-                                                         GroupName="Zoom" IsChecked="{Binding IsZoomNative, Mode=OneWay}"
-                                                         Command="{Binding SetZoomCommand}" CommandParameter="NativeSharp"/>
-                                        </StackPanel>
-                                    </Border>
-                                    <StackPanel Margin="0,0,16,0" VerticalAlignment="Center">
-                                        <TextBlock Text="Text size on phone" Style="{StaticResource RowTitleStyle}"/>
-                                        <TextBlock Text="{Binding ZoomHint}" Style="{StaticResource RowDescStyle}"/>
-                                    </StackPanel>
-                                </DockPanel>
-                            </Border>
-
-
-                            <Border Style="{StaticResource SettingCardStyle}" Margin="0,0,0,8">
-                                <DockPanel>
-                                    <Border DockPanel.Dock="Right" Style="{StaticResource SegmentContainerStyle}">
-                                        <StackPanel Orientation="Horizontal">
-                                            <RadioButton Style="{StaticResource SegmentedButtonStyle}" Content="Auto"
-                                                         GroupName="Qual" IsChecked="{Binding IsQualityAuto, Mode=OneWay}"
-                                                         Command="{Binding SetQualityCommand}" CommandParameter="Auto"/>
-                                            <RadioButton Style="{StaticResource SegmentedButtonStyle}" Content="Smooth"
-                                                         GroupName="Qual" IsChecked="{Binding IsQualityPerformance, Mode=OneWay}"
-                                                         Command="{Binding SetQualityCommand}" CommandParameter="Performance"/>
-                                            <RadioButton Style="{StaticResource SegmentedButtonStyle}" Content="Balanced"
-                                                         GroupName="Qual" IsChecked="{Binding IsQualityBalanced, Mode=OneWay}"
-                                                         Command="{Binding SetQualityCommand}" CommandParameter="Balanced"/>
-                                            <RadioButton Style="{StaticResource SegmentedButtonStyle}" Content="High"
-                                                         GroupName="Qual" IsChecked="{Binding IsQualityHigh, Mode=OneWay}"
-                                                         Command="{Binding SetQualityCommand}" CommandParameter="HighQuality"/>
-                                        </StackPanel>
-                                    </Border>
-                                    <StackPanel Margin="0,0,16,0" VerticalAlignment="Center">
-                                        <TextBlock Text="Picture quality" Style="{StaticResource RowTitleStyle}"/>
-                                        <TextBlock Text="{Binding QualityHint}" Style="{StaticResource RowDescStyle}"/>
-                                    </StackPanel>
-                                </DockPanel>
-                            </Border>
-
-
-                        </StackPanel>
-                    </ScrollViewer>
-                </TabItem>
-
-                <!-- PAGE 1: OPTIONS -->
-                <TabItem>
-                    <ScrollViewer Style="{StaticResource PageFadeStyle}" VerticalScrollBarVisibility="Auto" Padding="0,0,10,0">
-                        <StackPanel>
-                            <TextBlock Text="Options" FontSize="22" FontWeight="SemiBold" Margin="2,0,0,14"/>
-
-                            <TextBlock Text="Appearance" Style="{StaticResource SectionHeadingStyle}" Margin="2,4,0,8"/>
-                            <Border Style="{StaticResource SettingCardStyle}">
-                                <DockPanel>
-                                    <Border DockPanel.Dock="Right" Style="{StaticResource SegmentContainerStyle}">
-                                        <StackPanel Orientation="Horizontal">
-                                            <RadioButton Style="{StaticResource SegmentedButtonStyle}" Content="Dark" Width="64"
-                                                         GroupName="Theme" IsChecked="{Binding IsThemeDark, Mode=OneWay}"
-                                                         Command="{Binding SetThemeCommand}" CommandParameter="Dark"/>
-                                            <RadioButton Style="{StaticResource SegmentedButtonStyle}" Content="Light" Width="64"
-                                                         GroupName="Theme" IsChecked="{Binding IsThemeLight, Mode=OneWay}"
-                                                         Command="{Binding SetThemeCommand}" CommandParameter="Light"/>
-                                            <RadioButton Style="{StaticResource SegmentedButtonStyle}" Content="System" Width="68"
-                                                         GroupName="Theme" IsChecked="{Binding IsThemeSystem, Mode=OneWay}"
-                                                         Command="{Binding SetThemeCommand}" CommandParameter="System"/>
-                                        </StackPanel>
-                                    </Border>
-                                    <StackPanel Margin="0,0,16,0" VerticalAlignment="Center">
-                                        <TextBlock Text="App theme" Style="{StaticResource RowTitleStyle}"/>
-                                        <TextBlock Text="Jet black dark mode, crisp white light mode, or follow Windows." Style="{StaticResource RowDescStyle}"/>
-                                    </StackPanel>
-                                </DockPanel>
-                            </Border>
-
-
-
-                            <TextBlock Text="Any Android phone setup" Style="{StaticResource SectionHeadingStyle}"/>
-                            <Border Style="{StaticResource SettingCardStyle}">
-                                <DockPanel>
-                                    <Button DockPanel.Dock="Right" Style="{StaticResource SecondaryButtonStyle}"
-                                            Content="{Binding InstallButtonText}"
-                                            Command="{Binding InstallPhoneAppCommand}"
-                                            IsEnabled="{Binding CanInstallPhoneApp}"
-                                            VerticalAlignment="Center"/>
-                                    <StackPanel Margin="0,0,16,0" VerticalAlignment="Center">
-                                        <TextBlock Text="Install or update app on phone" Style="{StaticResource RowTitleStyle}"/>
-                                        <TextBlock Text="Sends the DooScreen app straight over USB to any connected Android phone." Style="{StaticResource RowDescStyle}"/>
-                                    </StackPanel>
-                                </DockPanel>
-                            </Border>
-
-
-                            <Border Style="{StaticResource SettingCardStyle}">
-                                <DockPanel>
-                                    <CheckBox DockPanel.Dock="Right" Style="{StaticResource Win11ToggleStyle}"
-                                              IsChecked="{Binding AutoConfigureForPhone}"/>
-                                    <StackPanel Margin="0,0,16,0" VerticalAlignment="Center">
-                                        <TextBlock Text="Auto-match any phone screen" Style="{StaticResource RowTitleStyle}"/>
-                                        <TextBlock Text="Automatically picks the closest aspect-ratio match to avoid black bars." Style="{StaticResource RowDescStyle}"/>
-                                    </StackPanel>
-                                </DockPanel>
-                            </Border>
-
-
-
-                            <TextBlock Text="Behavior" Style="{StaticResource SectionHeadingStyle}"/>
-                            <Border Style="{StaticResource SettingCardStyle}">
-                                <DockPanel>
-                                    <CheckBox DockPanel.Dock="Right" Style="{StaticResource Win11ToggleStyle}"
-                                              IsChecked="{Binding AutoConnectOnUsb}"/>
-                                    <StackPanel Margin="0,0,16,0" VerticalAlignment="Center">
-                                        <TextBlock Text="Connect automatically on USB" Style="{StaticResource RowTitleStyle}"/>
-                                        <TextBlock Text="Start connection as soon as an authorized phone is plugged in." Style="{StaticResource RowDescStyle}"/>
-                                    </StackPanel>
-                                </DockPanel>
-                            </Border>
-
-
-                            <Border Style="{StaticResource SettingCardStyle}">
-                                <DockPanel>
-                                    <CheckBox DockPanel.Dock="Right" Style="{StaticResource Win11ToggleStyle}"
-                                              IsChecked="{Binding AutoExtendOnUsbConnect}"/>
-                                    <StackPanel Margin="0,0,16,0" VerticalAlignment="Center">
-                                        <TextBlock Text="Extend display automatically" Style="{StaticResource RowTitleStyle}"/>
-                                        <TextBlock Text="Switch Windows to Extend mode when a phone connects." Style="{StaticResource RowDescStyle}"/>
-                                    </StackPanel>
-                                </DockPanel>
-                            </Border>
-
-
-                            <Border Style="{StaticResource SettingCardStyle}">
-                                <DockPanel>
-                                    <CheckBox DockPanel.Dock="Right" Style="{StaticResource Win11ToggleStyle}"
-                                              IsChecked="{Binding AutoRescueWindowsOnDisconnect}"/>
-                                    <StackPanel Margin="0,0,16,0" VerticalAlignment="Center">
-                                        <TextBlock Text="Move windows back on disconnect" Style="{StaticResource RowTitleStyle}"/>
-                                        <TextBlock Text="Bring phone apps back to your laptop when unplugged or closed." Style="{StaticResource RowDescStyle}"/>
-                                    </StackPanel>
-                                </DockPanel>
-                            </Border>
-
-
-                            <Border Style="{StaticResource SettingCardStyle}">
-                                <DockPanel>
-                                    <CheckBox DockPanel.Dock="Right" Style="{StaticResource Win11ToggleStyle}"
-                                              IsChecked="{Binding AutoLaunchAndroidApp}"/>
-                                    <StackPanel Margin="0,0,16,0" VerticalAlignment="Center">
-                                        <TextBlock Text="Open phone app automatically" Style="{StaticResource RowTitleStyle}"/>
-                                        <TextBlock Text="Some phones may still ask you to tap the app icon once." Style="{StaticResource RowDescStyle}"/>
-                                    </StackPanel>
-                                </DockPanel>
-                            </Border>
-
-
-
-                            <TextBlock Text="App window" Style="{StaticResource SectionHeadingStyle}"/>
-                            <Border Style="{StaticResource SettingCardStyle}">
-                                <DockPanel>
-                                    <CheckBox DockPanel.Dock="Right" Style="{StaticResource Win11ToggleStyle}"
-                                              IsChecked="{Binding LaunchAtWindowsStartup}"/>
-                                    <StackPanel Margin="0,0,16,0" VerticalAlignment="Center">
-                                        <TextBlock Text="Start with Windows" Style="{StaticResource RowTitleStyle}"/>
-                                        <TextBlock Text="Open DooScreen automatically after you sign in." Style="{StaticResource RowDescStyle}"/>
-                                    </StackPanel>
-                                </DockPanel>
-                            </Border>
-
-
-                            <Border Style="{StaticResource SettingCardStyle}">
-                                <DockPanel>
-                                    <CheckBox DockPanel.Dock="Right" Style="{StaticResource Win11ToggleStyle}"
-                                              IsChecked="{Binding MinimizeToTrayOnClose}"/>
-                                    <StackPanel Margin="0,0,16,0" VerticalAlignment="Center">
-                                        <TextBlock Text="Keep running in tray when closing" Style="{StaticResource RowTitleStyle}"/>
-                                        <TextBlock Text="Off closes DooScreen completely when you click X." Style="{StaticResource RowDescStyle}"/>
-                                    </StackPanel>
-                                </DockPanel>
-                            </Border>
-
-
-
-                            <TextBlock Text="Privacy &amp; system" Style="{StaticResource SectionHeadingStyle}"/>
-                            <Border Style="{StaticResource SettingCardStyle}" Margin="0,0,0,8">
-                                <StackPanel>
-                                    <TextBlock Text="Works strictly over USB cable — no Wi-Fi, Bluetooth, internet, or cloud servers."
-                                               FontSize="12.5" Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap"/>
-                                    <TextBlock Text="No Developer Mode needed: plug in USB and turn on USB tethering in phone Settings (keeps UPI, Banking, and DigiLocker working normally). ADB USB Debugging is also supported if you prefer it."
-                                               FontSize="12" Foreground="{DynamicResource TextMutedBrush}" TextWrapping="Wrap" Margin="0,5,0,12"/>
-                                    <TextBlock Text="{Binding PairedDevicesSummary}"
-                                               FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap" Margin="0,5,0,12"/>
-                                    <StackPanel Orientation="Horizontal">
-                                        <Button Style="{StaticResource SecondaryButtonStyle}" Content="Forget paired phones"
-                                                Command="{Binding ForgetPairedDevicesCommand}" Margin="0,0,8,0"/>
-                                        <Button Style="{StaticResource SecondaryButtonStyle}" Content="Windows Display Settings"
-                                                Command="{Binding OpenWindowsDisplaySettingsCommand}" Margin="0,0,8,0"/>
-                                        <Button Style="{StaticResource SecondaryButtonStyle}" Content="Open logs folder"
-                                                Command="{Binding OpenLogsFolderCommand}"/>
-                                    </StackPanel>
-                                </StackPanel>
-                            </Border>
-                        </StackPanel>
-                    </ScrollViewer>
-                </TabItem>
-
-                <!-- PAGE 2: STATUS -->
-                <TabItem>
-                    <ScrollViewer Style="{StaticResource PageFadeStyle}" VerticalScrollBarVisibility="Auto" Padding="0,0,10,0">
-                        <StackPanel>
-                            <DockPanel Margin="2,0,0,14">
-                                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
-                                    <Button Style="{StaticResource SecondaryButtonStyle}" Content="Refresh"
-                                            Command="{Binding RefreshCommand}" Margin="0,0,6,0"/>
-                                    <Button Style="{StaticResource SecondaryButtonStyle}" Content="Copy report"
-                                            Command="{Binding CopySupportReportCommand}" Margin="0,0,6,0"/>
-                                    <Button Style="{StaticResource PrimaryButtonStyle}" Content="Check setup"
-                                            Command="{Binding RunSelfCheckCommand}"/>
-                                </StackPanel>
-                                <TextBlock Text="Status" FontSize="22" FontWeight="SemiBold"/>
-                            </DockPanel>
-
-                            <Border Style="{StaticResource SettingCardStyle}" Padding="16,14">
-                                <Grid>
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="*"/>
-                                        <ColumnDefinition Width="*"/>
-                                        <ColumnDefinition Width="*"/>
-                                    </Grid.ColumnDefinitions>
-                                    <Grid.RowDefinitions>
-                                        <RowDefinition Height="Auto"/>
-                                        <RowDefinition Height="Auto"/>
-                                        <RowDefinition Height="Auto"/>
-                                    </Grid.RowDefinitions>
-
-                                    <StackPanel Grid.Row="0" Grid.Column="0" Margin="0,0,10,12">
-                                        <TextBlock Text="Resolution" FontSize="12" Foreground="{DynamicResource TextMutedBrush}"/>
-                                        <TextBlock Text="{Binding DiagResolution}" FontSize="14.5" FontWeight="SemiBold" Margin="0,2,0,0"/>
-                                    </StackPanel>
-                                    <StackPanel Grid.Row="0" Grid.Column="1" Margin="0,0,10,12">
-                                        <TextBlock Text="Frame rate" FontSize="12" Foreground="{DynamicResource TextMutedBrush}"/>
-                                        <TextBlock Text="{Binding DiagFps}" FontSize="14.5" FontWeight="SemiBold" Margin="0,2,0,0"/>
-                                    </StackPanel>
-                                    <StackPanel Grid.Row="0" Grid.Column="2" Margin="0,0,0,12">
-                                        <TextBlock Text="Bitrate" FontSize="12" Foreground="{DynamicResource TextMutedBrush}"/>
-                                        <TextBlock Text="{Binding DiagBitrate}" FontSize="14.5" FontWeight="SemiBold" Margin="0,2,0,0"/>
-                                    </StackPanel>
-
-                                    <StackPanel Grid.Row="1" Grid.Column="0" Margin="0,0,10,12">
-                                        <TextBlock Text="USB speed" FontSize="12" Foreground="{DynamicResource TextMutedBrush}"/>
-                                        <TextBlock Text="{Binding DiagThroughput}" FontSize="14.5" FontWeight="SemiBold" Margin="0,2,0,0"/>
-                                    </StackPanel>
-                                    <StackPanel Grid.Row="1" Grid.Column="1" Margin="0,0,10,12">
-                                        <TextBlock Text="Encode time" FontSize="12" Foreground="{DynamicResource TextMutedBrush}"/>
-                                        <TextBlock Text="{Binding DiagEncodeLatency}" FontSize="14.5" FontWeight="SemiBold" Margin="0,2,0,0"/>
-                                    </StackPanel>
-                                    <StackPanel Grid.Row="1" Grid.Column="2" Margin="0,0,0,12">
-                                        <TextBlock Text="Dropped / sent" FontSize="12" Foreground="{DynamicResource TextMutedBrush}"/>
-                                        <TextBlock Text="{Binding DiagDrops}" FontSize="14.5" FontWeight="SemiBold" Margin="0,2,0,0"/>
-                                    </StackPanel>
-
-                                    <StackPanel Grid.Row="2" Grid.Column="0" Margin="0,0,10,0">
-                                        <TextBlock Text="CPU usage" FontSize="12" Foreground="{DynamicResource TextMutedBrush}"/>
-                                        <TextBlock Text="{Binding DiagCpu}" FontSize="14.5" FontWeight="SemiBold" Margin="0,2,0,0"/>
-                                    </StackPanel>
-                                    <StackPanel Grid.Row="2" Grid.Column="1" Margin="0,0,10,0">
-                                        <TextBlock Text="Memory" FontSize="12" Foreground="{DynamicResource TextMutedBrush}"/>
-                                        <TextBlock Text="{Binding DiagMemory}" FontSize="14.5" FontWeight="SemiBold" Margin="0,2,0,0"/>
-                                    </StackPanel>
-                                    <StackPanel Grid.Row="2" Grid.Column="2">
-                                        <TextBlock Text="Ping" FontSize="12" Foreground="{DynamicResource TextMutedBrush}"/>
-                                        <TextBlock Text="{Binding DiagRttLatency}" FontSize="14.5" FontWeight="SemiBold" Margin="0,2,0,0"/>
-                                    </StackPanel>
-                                </Grid>
-                            </Border>
-
-                            <Border Style="{StaticResource SettingCardStyle}" Padding="16,12">
-                                <StackPanel>
-                                    <TextBlock Text="Encoder" FontSize="12" Foreground="{DynamicResource TextMutedBrush}"/>
-                                    <TextBlock Text="{Binding DiagEncoder}" FontSize="13" Margin="0,1,0,8" TextWrapping="Wrap"/>
-                                    <TextBlock Text="Phone decoder" FontSize="12" Foreground="{DynamicResource TextMutedBrush}"/>
-                                    <TextBlock Text="{Binding DiagDecoder}" FontSize="13" Margin="0,1,0,8" TextWrapping="Wrap"/>
-                                    <TextBlock Text="Virtual display driver" FontSize="12" Foreground="{DynamicResource TextMutedBrush}"/>
-                                    <TextBlock Text="{Binding DriverSummary}" FontSize="13" Margin="0,1,0,2" TextWrapping="Wrap"/>
-                                    <TextBlock Text="{Binding DriverSignatureText}" FontSize="12" Foreground="{DynamicResource TextMutedBrush}" TextWrapping="Wrap"/>
-                                </StackPanel>
-                            </Border>
-
-                            <TextBlock Text="Setup checks" Style="{StaticResource SectionHeadingStyle}"/>
-                            <ItemsControl ItemsSource="{Binding SelfChecks}">
-                                <ItemsControl.ItemTemplate>
-                                    <DataTemplate>
-                                        <Border Style="{StaticResource SettingCardStyle}" Padding="14,9">
-                                            <StackPanel>
-                                                <DockPanel>
-                                                    <TextBlock DockPanel.Dock="Right" Text="{Binding Status}" FontSize="11.5" FontWeight="SemiBold"
-                                                               Foreground="{DynamicResource TextSecondaryBrush}"/>
-                                                    <TextBlock Text="{Binding Title}" FontSize="13" FontWeight="SemiBold"/>
-                                                </DockPanel>
-                                                <TextBlock Text="{Binding Detail}" Style="{StaticResource RowDescStyle}"/>
+                                <TextBlock Text="Appearance" Style="{StaticResource SectionHeadingStyle}" Margin="0,4,0,6"/>
+                                <Border Style="{StaticResource GroupPanelStyle}">
+                                    <DockPanel Style="{StaticResource RowPaddingStyle}">
+                                        <Border DockPanel.Dock="Right" Style="{StaticResource SegmentContainerStyle}">
+                                            <StackPanel Orientation="Horizontal">
+                                                <RadioButton Style="{StaticResource SegmentedButtonStyle}" Content="Dark" Width="58"
+                                                             GroupName="Theme" IsChecked="{Binding IsThemeDark, Mode=OneWay}"
+                                                             Command="{Binding SetThemeCommand}" CommandParameter="Dark"/>
+                                                <RadioButton Style="{StaticResource SegmentedButtonStyle}" Content="Light" Width="58"
+                                                             GroupName="Theme" IsChecked="{Binding IsThemeLight, Mode=OneWay}"
+                                                             Command="{Binding SetThemeCommand}" CommandParameter="Light"/>
+                                                <RadioButton Style="{StaticResource SegmentedButtonStyle}" Content="System" Width="62"
+                                                             GroupName="Theme" IsChecked="{Binding IsThemeSystem, Mode=OneWay}"
+                                                             Command="{Binding SetThemeCommand}" CommandParameter="System"/>
                                             </StackPanel>
                                         </Border>
-                                    </DataTemplate>
-                                </ItemsControl.ItemTemplate>
-                            </ItemsControl>
+                                        <TextBlock Text="Color theme" Style="{StaticResource RowTitleStyle}" VerticalAlignment="Center"/>
+                                    </DockPanel>
+                                </Border>
 
-                            <DockPanel Margin="2,14,0,6">
-                                <Button DockPanel.Dock="Right" Style="{StaticResource SecondaryButtonStyle}"
-                                        Content="Open folder" Command="{Binding OpenLogsFolderCommand}" MinHeight="26" Padding="10,3" FontSize="12"/>
-                                <TextBlock Text="Recent activity" FontSize="12.5" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center"/>
-                            </DockPanel>
-                            <ListBox ItemsSource="{Binding RecentLogs}" Height="160" Margin="0,0,0,8"
-                                     Background="{DynamicResource SurfaceBrush}"
-                                     BorderBrush="{DynamicResource BorderBrush}"
-                                     BorderThickness="1"
-                                     FontFamily="Consolas" FontSize="11.5">
-                                <ListBox.ItemTemplate>
-                                    <DataTemplate>
-                                        <TextBlock Text="{Binding Formatted}" Foreground="{DynamicResource TextSecondaryBrush}" FontFamily="Consolas" FontSize="11.5"/>
-                                    </DataTemplate>
-                                </ListBox.ItemTemplate>
-                            </ListBox>
-                        </StackPanel>
-                    </ScrollViewer>
-                </TabItem>
-
-                <!-- PAGE 3: ABOUT -->
-                <TabItem>
-                    <ScrollViewer Style="{StaticResource PageFadeStyle}" VerticalScrollBarVisibility="Auto" Padding="0,0,10,0">
-                        <StackPanel>
-                            <TextBlock Text="About" FontSize="22" FontWeight="SemiBold" Margin="2,0,0,14"/>
-
-                            <Border Style="{StaticResource SettingCardStyle}" Padding="18,16">
-                                <StackPanel>
-                                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                        <Image Source="pack://siteoforigin:,,,/Assets/DooScreen.ico" Width="28" Height="28" Margin="0,0,12,0"/>
-                                        <StackPanel>
-                                            <TextBlock Text="DooScreen" FontSize="17" FontWeight="SemiBold"/>
-                                            <TextBlock Text="Version 1.0.0  ·  USB extended display" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}"/>
-                                        </StackPanel>
+                                <TextBlock Text="Device provisioning" Style="{StaticResource SectionHeadingStyle}"/>
+                                <Border Style="{StaticResource GroupPanelStyle}">
+                                    <StackPanel>
+                                        <DockPanel Style="{StaticResource RowPaddingStyle}">
+                                            <Button DockPanel.Dock="Right" Style="{StaticResource SecondaryButtonStyle}"
+                                                    Content="{Binding InstallButtonText}"
+                                                    Command="{Binding InstallPhoneAppCommand}"
+                                                    IsEnabled="{Binding CanInstallPhoneApp}"
+                                                    VerticalAlignment="Center"/>
+                                            <StackPanel Margin="0,0,16,0" VerticalAlignment="Center">
+                                                <TextBlock Text="Deploy Android client" Style="{StaticResource RowTitleStyle}"/>
+                                                <TextBlock Text="Installs the signed APK over USB (requires ADB authorization)." Style="{StaticResource RowDescStyle}"/>
+                                            </StackPanel>
+                                        </DockPanel>
+                                        <Border Style="{StaticResource RowDividerStyle}"/>
+                                        <DockPanel Style="{StaticResource RowPaddingStyle}">
+                                            <CheckBox DockPanel.Dock="Right" Style="{StaticResource Win11ToggleStyle}" IsChecked="{Binding AutoConfigureForPhone}"/>
+                                            <StackPanel Margin="0,0,16,0" VerticalAlignment="Center">
+                                                <TextBlock Text="Auto-match display mode" Style="{StaticResource RowTitleStyle}"/>
+                                                <TextBlock Text="Selects closest aspect-ratio preset exposed by the driver." Style="{StaticResource RowDescStyle}"/>
+                                            </StackPanel>
+                                        </DockPanel>
                                     </StackPanel>
-                                    <TextBlock Text="Genuine offline Windows extended monitor for Android over a physical USB cable. Encrypted end-to-end with ECDH P-256 + AES-256-GCM (DSTP/2). Zero cloud, Wi-Fi, Bluetooth, ads, or telemetry."
-                                               FontSize="12.5" Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap" Margin="0,12,0,0"/>
-                                    <TextBlock Text="Licensed under the MIT License."
-                                               FontSize="12" Foreground="{DynamicResource TextMutedBrush}" Margin="0,6,0,0"/>
-                                </StackPanel>
-                            </Border>
+                                </Border>
 
-                            <TextBlock Text="About developer" Style="{StaticResource SectionHeadingStyle}"/>
-                            <Border Style="{StaticResource SettingCardStyle}" Padding="18,16" Margin="0,0,0,8">
-                                <StackPanel>
-                                    <TextBlock Text="Prem Sagar Pandey" FontSize="16" FontWeight="SemiBold"/>
-                                    <TextBlock Text="Creator &amp; Maintainer of DooScreen" FontSize="12" Foreground="{DynamicResource TextMutedBrush}" Margin="0,2,0,14"/>
+                                <TextBlock Text="Session" Style="{StaticResource SectionHeadingStyle}"/>
+                                <Border Style="{StaticResource GroupPanelStyle}">
+                                    <StackPanel>
+                                        <DockPanel Style="{StaticResource RowPaddingStyle}">
+                                            <CheckBox DockPanel.Dock="Right" Style="{StaticResource Win11ToggleStyle}" IsChecked="{Binding AutoConnectOnUsb}"/>
+                                            <TextBlock Text="Auto-connect on USB attach" Style="{StaticResource RowTitleStyle}" VerticalAlignment="Center"/>
+                                        </DockPanel>
+                                        <Border Style="{StaticResource RowDividerStyle}"/>
+                                        <DockPanel Style="{StaticResource RowPaddingStyle}">
+                                            <CheckBox DockPanel.Dock="Right" Style="{StaticResource Win11ToggleStyle}" IsChecked="{Binding AutoExtendOnUsbConnect}"/>
+                                            <TextBlock Text="Switch to Extend mode automatically" Style="{StaticResource RowTitleStyle}" VerticalAlignment="Center"/>
+                                        </DockPanel>
+                                        <Border Style="{StaticResource RowDividerStyle}"/>
+                                        <DockPanel Style="{StaticResource RowPaddingStyle}">
+                                            <CheckBox DockPanel.Dock="Right" Style="{StaticResource Win11ToggleStyle}" IsChecked="{Binding AutoRescueWindowsOnDisconnect}"/>
+                                            <TextBlock Text="Return windows to primary display on disconnect" Style="{StaticResource RowTitleStyle}" VerticalAlignment="Center"/>
+                                        </DockPanel>
+                                        <Border Style="{StaticResource RowDividerStyle}"/>
+                                        <DockPanel Style="{StaticResource RowPaddingStyle}">
+                                            <CheckBox DockPanel.Dock="Right" Style="{StaticResource Win11ToggleStyle}" IsChecked="{Binding AutoLaunchAndroidApp}"/>
+                                            <TextBlock Text="Launch Android client via ADB when available" Style="{StaticResource RowTitleStyle}" VerticalAlignment="Center"/>
+                                        </DockPanel>
+                                    </StackPanel>
+                                </Border>
 
-                                    <DockPanel Margin="0,0,0,10">
-                                        <Button DockPanel.Dock="Right" Style="{StaticResource PrimaryButtonStyle}" Content="Open Website"
-                                                Command="{Binding OpenDeveloperLinkCommand}" CommandParameter="website" MinWidth="112"/>
-                                        <StackPanel VerticalAlignment="Center" Margin="0,0,16,0">
-                                            <TextBlock Text="Website" Style="{StaticResource RowTitleStyle}"/>
-                                            <TextBlock Text="https://premsagarpandey.is-a.dev" Style="{StaticResource RowDescStyle}"/>
+                                <TextBlock Text="Window" Style="{StaticResource SectionHeadingStyle}"/>
+                                <Border Style="{StaticResource GroupPanelStyle}">
+                                    <StackPanel>
+                                        <DockPanel Style="{StaticResource RowPaddingStyle}">
+                                            <CheckBox DockPanel.Dock="Right" Style="{StaticResource Win11ToggleStyle}" IsChecked="{Binding LaunchAtWindowsStartup}"/>
+                                            <TextBlock Text="Start with Windows" Style="{StaticResource RowTitleStyle}" VerticalAlignment="Center"/>
+                                        </DockPanel>
+                                        <Border Style="{StaticResource RowDividerStyle}"/>
+                                        <DockPanel Style="{StaticResource RowPaddingStyle}">
+                                            <CheckBox DockPanel.Dock="Right" Style="{StaticResource Win11ToggleStyle}" IsChecked="{Binding MinimizeToTrayOnClose}"/>
+                                            <TextBlock Text="Minimize to notification area on close" Style="{StaticResource RowTitleStyle}" VerticalAlignment="Center"/>
+                                        </DockPanel>
+                                    </StackPanel>
+                                </Border>
+
+                                <TextBlock Text="Security &amp; system" Style="{StaticResource SectionHeadingStyle}"/>
+                                <Border Style="{StaticResource GroupPanelStyle}" Margin="0,0,0,8">
+                                    <StackPanel>
+                                        <DockPanel Style="{StaticResource RowPaddingStyle}">
+                                            <Button DockPanel.Dock="Right" Style="{StaticResource SecondaryButtonStyle}" Content="Forget paired"
+                                                    Command="{Binding ForgetPairedDevicesCommand}" MinHeight="25" Padding="10,3" FontSize="11.5"/>
+                                            <StackPanel Margin="0,0,16,0" VerticalAlignment="Center">
+                                                <TextBlock Text="Trusted devices" Style="{StaticResource RowTitleStyle}"/>
+                                                <TextBlock Text="{Binding PairedDevicesSummary}" Style="{StaticResource RowDescStyle}"/>
+                                            </StackPanel>
+                                        </DockPanel>
+                                        <Border Style="{StaticResource RowDividerStyle}"/>
+                                        <DockPanel Style="{StaticResource RowPaddingStyle}">
+                                            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                                                <Button Style="{StaticResource SecondaryButtonStyle}" Content="Display settings"
+                                                        Command="{Binding OpenWindowsDisplaySettingsCommand}" Margin="0,0,6,0" MinHeight="25" Padding="10,3" FontSize="11.5"/>
+                                                <Button Style="{StaticResource SecondaryButtonStyle}" Content="Log directory"
+                                                        Command="{Binding OpenLogsFolderCommand}" MinHeight="25" Padding="10,3" FontSize="11.5"/>
+                                            </StackPanel>
+                                            <TextBlock Text="System shortcuts" Style="{StaticResource RowTitleStyle}" VerticalAlignment="Center"/>
+                                        </DockPanel>
+                                    </StackPanel>
+                                </Border>
+                            </StackPanel>
+                        </ScrollViewer>
+                    </TabItem>
+
+                    <!-- PAGE 2: STATUS -->
+                    <TabItem>
+                        <ScrollViewer Style="{StaticResource PageFadeStyle}" VerticalScrollBarVisibility="Auto" Padding="0,0,10,0">
+                            <StackPanel MaxWidth="760" HorizontalAlignment="Stretch">
+                                <DockPanel Margin="0,0,0,14">
+                                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                                        <Button Style="{StaticResource SecondaryButtonStyle}" Content="Refresh"
+                                                Command="{Binding RefreshCommand}" Margin="0,0,6,0" MinHeight="26" FontSize="11.5"/>
+                                        <Button Style="{StaticResource SecondaryButtonStyle}" Content="Copy report"
+                                                Command="{Binding CopySupportReportCommand}" Margin="0,0,6,0" MinHeight="26" FontSize="11.5"/>
+                                        <Button Style="{StaticResource PrimaryButtonStyle}" Content="Run checks"
+                                                Command="{Binding RunSelfCheckCommand}" MinHeight="26" FontSize="11.5"/>
+                                    </StackPanel>
+                                    <TextBlock Text="Status" FontSize="18" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                                </DockPanel>
+
+                                <Border Style="{StaticResource GroupPanelStyle}" Padding="16,13" Margin="0,0,0,8">
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="*"/>
+                                        </Grid.ColumnDefinitions>
+                                        <Grid.RowDefinitions>
+                                            <RowDefinition Height="Auto"/>
+                                            <RowDefinition Height="Auto"/>
+                                            <RowDefinition Height="Auto"/>
+                                        </Grid.RowDefinitions>
+
+                                        <StackPanel Grid.Row="0" Grid.Column="0" Margin="0,0,10,10">
+                                            <TextBlock Text="Resolution" FontSize="11" Foreground="{DynamicResource TextMutedBrush}"/>
+                                            <TextBlock Text="{Binding DiagResolution}" FontSize="13" FontFamily="Cascadia Mono, Consolas" Margin="0,2,0,0"/>
                                         </StackPanel>
-                                    </DockPanel>
-
-                                    <Border BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,1,0,0" Margin="0,2,0,10"/>
-
-                                    <DockPanel Margin="0,0,0,10">
-                                        <Button DockPanel.Dock="Right" Style="{StaticResource SecondaryButtonStyle}" Content="Send Email"
-                                                Command="{Binding OpenDeveloperLinkCommand}" CommandParameter="email" MinWidth="112"/>
-                                        <StackPanel VerticalAlignment="Center" Margin="0,0,16,0">
-                                            <TextBlock Text="Email" Style="{StaticResource RowTitleStyle}"/>
-                                            <TextBlock Text="premsagarpandeycse@gmail.com" Style="{StaticResource RowDescStyle}"/>
+                                        <StackPanel Grid.Row="0" Grid.Column="1" Margin="0,0,10,10">
+                                            <TextBlock Text="Frame rate" FontSize="11" Foreground="{DynamicResource TextMutedBrush}"/>
+                                            <TextBlock Text="{Binding DiagFps}" FontSize="13" FontFamily="Cascadia Mono, Consolas" Margin="0,2,0,0"/>
                                         </StackPanel>
-                                    </DockPanel>
-
-                                    <Border BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,1,0,0" Margin="0,2,0,10"/>
-
-                                    <DockPanel Margin="0,0,0,10">
-                                        <Button DockPanel.Dock="Right" Style="{StaticResource SecondaryButtonStyle}" Content="Open GitHub"
-                                                Command="{Binding OpenDeveloperLinkCommand}" CommandParameter="github" MinWidth="112"/>
-                                        <StackPanel VerticalAlignment="Center" Margin="0,0,16,0">
-                                            <TextBlock Text="GitHub" Style="{StaticResource RowTitleStyle}"/>
-                                            <TextBlock Text="https://github.com/premsagarpandey" Style="{StaticResource RowDescStyle}"/>
+                                        <StackPanel Grid.Row="0" Grid.Column="2" Margin="0,0,0,10">
+                                            <TextBlock Text="Bitrate" FontSize="11" Foreground="{DynamicResource TextMutedBrush}"/>
+                                            <TextBlock Text="{Binding DiagBitrate}" FontSize="13" FontFamily="Cascadia Mono, Consolas" Margin="0,2,0,0"/>
                                         </StackPanel>
-                                    </DockPanel>
 
-                                    <Border BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,1,0,0" Margin="0,2,0,10"/>
-
-                                    <DockPanel>
-                                        <Button DockPanel.Dock="Right" Style="{StaticResource SecondaryButtonStyle}" Content="Open LinkedIn"
-                                                Command="{Binding OpenDeveloperLinkCommand}" CommandParameter="linkedin" MinWidth="112"/>
-                                        <StackPanel VerticalAlignment="Center" Margin="0,0,16,0">
-                                            <TextBlock Text="LinkedIn" Style="{StaticResource RowTitleStyle}"/>
-                                            <TextBlock Text="linkedin.com/in/prem-sagar-pandey-2b0022382" Style="{StaticResource RowDescStyle}"/>
+                                        <StackPanel Grid.Row="1" Grid.Column="0" Margin="0,0,10,10">
+                                            <TextBlock Text="USB throughput" FontSize="11" Foreground="{DynamicResource TextMutedBrush}"/>
+                                            <TextBlock Text="{Binding DiagThroughput}" FontSize="13" FontFamily="Cascadia Mono, Consolas" Margin="0,2,0,0"/>
                                         </StackPanel>
-                                    </DockPanel>
-                                </StackPanel>
-                            </Border>
-                        </StackPanel>
-                    </ScrollViewer>
-                </TabItem>
-            </TabControl>
+                                        <StackPanel Grid.Row="1" Grid.Column="1" Margin="0,0,10,10">
+                                            <TextBlock Text="Encode latency" FontSize="11" Foreground="{DynamicResource TextMutedBrush}"/>
+                                            <TextBlock Text="{Binding DiagEncodeLatency}" FontSize="13" FontFamily="Cascadia Mono, Consolas" Margin="0,2,0,0"/>
+                                        </StackPanel>
+                                        <StackPanel Grid.Row="1" Grid.Column="2" Margin="0,0,0,10">
+                                            <TextBlock Text="Dropped / sent" FontSize="11" Foreground="{DynamicResource TextMutedBrush}"/>
+                                            <TextBlock Text="{Binding DiagDrops}" FontSize="13" FontFamily="Cascadia Mono, Consolas" Margin="0,2,0,0"/>
+                                        </StackPanel>
 
-            <!-- Quiet status feedback line at bottom -->
-            <TextBlock Grid.Row="1" Text="{Binding ActionFeedback}" FontSize="12"
-                       Foreground="{DynamicResource TextSecondaryBrush}" Margin="2,6,0,0"/>
+                                        <StackPanel Grid.Row="2" Grid.Column="0" Margin="0,0,10,0">
+                                            <TextBlock Text="CPU" FontSize="11" Foreground="{DynamicResource TextMutedBrush}"/>
+                                            <TextBlock Text="{Binding DiagCpu}" FontSize="13" FontFamily="Cascadia Mono, Consolas" Margin="0,2,0,0"/>
+                                        </StackPanel>
+                                        <StackPanel Grid.Row="2" Grid.Column="1" Margin="0,0,10,0">
+                                            <TextBlock Text="Working set" FontSize="11" Foreground="{DynamicResource TextMutedBrush}"/>
+                                            <TextBlock Text="{Binding DiagMemory}" FontSize="13" FontFamily="Cascadia Mono, Consolas" Margin="0,2,0,0"/>
+                                        </StackPanel>
+                                        <StackPanel Grid.Row="2" Grid.Column="2">
+                                            <TextBlock Text="RTT" FontSize="11" Foreground="{DynamicResource TextMutedBrush}"/>
+                                            <TextBlock Text="{Binding DiagRttLatency}" FontSize="13" FontFamily="Cascadia Mono, Consolas" Margin="0,2,0,0"/>
+                                        </StackPanel>
+                                    </Grid>
+                                </Border>
+
+                                <Border Style="{StaticResource GroupPanelStyle}">
+                                    <StackPanel>
+                                        <DockPanel Style="{StaticResource RowPaddingStyle}">
+                                            <TextBlock DockPanel.Dock="Left" Text="Encoder" Style="{StaticResource MetaKeyStyle}" Width="120"/>
+                                            <TextBlock Text="{Binding DiagEncoder}" FontSize="12" TextWrapping="Wrap"/>
+                                        </DockPanel>
+                                        <Border Style="{StaticResource RowDividerStyle}"/>
+                                        <DockPanel Style="{StaticResource RowPaddingStyle}">
+                                            <TextBlock DockPanel.Dock="Left" Text="Client decoder" Style="{StaticResource MetaKeyStyle}" Width="120"/>
+                                            <TextBlock Text="{Binding DiagDecoder}" FontSize="12" TextWrapping="Wrap"/>
+                                        </DockPanel>
+                                        <Border Style="{StaticResource RowDividerStyle}"/>
+                                        <DockPanel Style="{StaticResource RowPaddingStyle}">
+                                            <TextBlock DockPanel.Dock="Left" Text="Display driver" Style="{StaticResource MetaKeyStyle}" Width="120" VerticalAlignment="Top"/>
+                                            <StackPanel>
+                                                <TextBlock Text="{Binding DriverSummary}" FontSize="12" TextWrapping="Wrap"/>
+                                                <TextBlock Text="{Binding DriverSignatureText}" FontSize="11" Foreground="{DynamicResource TextMutedBrush}" TextWrapping="Wrap" Margin="0,2,0,0"/>
+                                            </StackPanel>
+                                        </DockPanel>
+                                    </StackPanel>
+                                </Border>
+
+                                <TextBlock Text="Diagnostics" Style="{StaticResource SectionHeadingStyle}"/>
+                                <Border Style="{StaticResource GroupPanelStyle}">
+                                    <StackPanel>
+                                        <TextBlock Text="Click Run checks to inspect USB, driver, and codec health."
+                                                   FontSize="12" Foreground="{DynamicResource TextMutedBrush}" Margin="14,10">
+                                            <TextBlock.Style>
+                                                <Style TargetType="TextBlock">
+                                                    <Setter Property="Visibility" Value="Collapsed"/>
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding SelfChecks.Count}" Value="0">
+                                                            <Setter Property="Visibility" Value="Visible"/>
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </TextBlock.Style>
+                                        </TextBlock>
+                                        <ItemsControl ItemsSource="{Binding SelfChecks}">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate>
+                                                <StackPanel>
+                                                    <DockPanel Margin="14,8">
+                                                        <TextBlock DockPanel.Dock="Right" Text="{Binding Status}" FontSize="11"
+                                                                   FontFamily="Cascadia Mono, Consolas" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center"/>
+                                                        <StackPanel Margin="0,0,12,0">
+                                                            <TextBlock Text="{Binding Title}" FontSize="12.5"/>
+                                                            <TextBlock Text="{Binding Detail}" FontSize="11.5" Foreground="{DynamicResource TextMutedBrush}" TextWrapping="Wrap"/>
+                                                        </StackPanel>
+                                                    </DockPanel>
+                                                    <Border Style="{StaticResource RowDividerStyle}"/>
+                                                </StackPanel>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                        </ItemsControl>
+                                    </StackPanel>
+                                </Border>
+
+                                <DockPanel Margin="0,16,0,6">
+                                    <Button DockPanel.Dock="Right" Style="{StaticResource SecondaryButtonStyle}"
+                                            Content="Open folder" Command="{Binding OpenLogsFolderCommand}" MinHeight="23" Padding="9,2" FontSize="11"/>
+                                    <TextBlock Text="Event log" FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource TextMutedBrush}" VerticalAlignment="Center"/>
+                                </DockPanel>
+                                <ListBox ItemsSource="{Binding RecentLogs}" Height="148" Margin="0,0,0,8"
+                                         ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                                         Background="{DynamicResource SurfaceBrush}"
+                                         BorderBrush="{DynamicResource BorderBrush}"
+                                         BorderThickness="1"
+                                         FontFamily="Cascadia Mono, Consolas" FontSize="11">
+                                    <ListBox.ItemTemplate>
+                                        <DataTemplate>
+                                            <TextBlock Text="{Binding Formatted}" TextWrapping="Wrap"
+                                                       Foreground="{DynamicResource TextSecondaryBrush}" FontFamily="Cascadia Mono, Consolas" FontSize="11"/>
+                                        </DataTemplate>
+                                    </ListBox.ItemTemplate>
+                                </ListBox>
+                            </StackPanel>
+                        </ScrollViewer>
+                    </TabItem>
+
+                    <!-- PAGE 3: ABOUT -->
+                    <TabItem>
+                        <ScrollViewer Style="{StaticResource PageFadeStyle}" VerticalScrollBarVisibility="Auto" Padding="0,0,10,0">
+                            <StackPanel MaxWidth="760" HorizontalAlignment="Stretch">
+                                <TextBlock Text="About" Style="{StaticResource PageTitleStyle}"/>
+
+                                <!-- Structured Engineering Metadata Table -->
+                                <Border Style="{StaticResource GroupPanelStyle}">
+                                    <StackPanel>
+                                        <DockPanel Style="{StaticResource RowPaddingStyle}">
+                                            <TextBlock DockPanel.Dock="Left" Text="Application" Style="{StaticResource MetaKeyStyle}" Width="140"/>
+                                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                                <Image Source="pack://siteoforigin:,,,/Assets/DooScreen.ico" Width="15" Height="15" Margin="0,0,7,0"/>
+                                                <TextBlock Text="DooScreen" FontSize="12.5" FontWeight="SemiBold"/>
+                                            </StackPanel>
+                                        </DockPanel>
+                                        <Border Style="{StaticResource RowDividerStyle}"/>
+                                        <DockPanel Style="{StaticResource RowPaddingStyle}">
+                                            <TextBlock DockPanel.Dock="Left" Text="Version" Style="{StaticResource MetaKeyStyle}" Width="140"/>
+                                            <TextBlock Text="1.0.0 (win-x64)" Style="{StaticResource MetaValStyle}"/>
+                                        </DockPanel>
+                                        <Border Style="{StaticResource RowDividerStyle}"/>
+                                        <DockPanel Style="{StaticResource RowPaddingStyle}">
+                                            <TextBlock DockPanel.Dock="Left" Text="Protocol" Style="{StaticResource MetaKeyStyle}" Width="140"/>
+                                            <TextBlock Text="DSTP/2 · ECDH P-256 / HKDF-SHA256 / AES-256-GCM" Style="{StaticResource MetaValStyle}"/>
+                                        </DockPanel>
+                                        <Border Style="{StaticResource RowDividerStyle}"/>
+                                        <DockPanel Style="{StaticResource RowPaddingStyle}">
+                                            <TextBlock DockPanel.Dock="Left" Text="Transport" Style="{StaticResource MetaKeyStyle}" Width="140"/>
+                                            <TextBlock Text="USB only (RNDIS / NCM / ADB loopback)" Style="{StaticResource MetaValStyle}"/>
+                                        </DockPanel>
+                                        <Border Style="{StaticResource RowDividerStyle}"/>
+                                        <DockPanel Style="{StaticResource RowPaddingStyle}">
+                                            <TextBlock DockPanel.Dock="Left" Text="License" Style="{StaticResource MetaKeyStyle}" Width="140"/>
+                                            <TextBlock Text="MIT License" FontSize="12"/>
+                                        </DockPanel>
+                                    </StackPanel>
+                                </Border>
+
+                                <!-- Quiet Hyperlink Rows for Developer (Website first) -->
+                                <TextBlock Text="Developer" Style="{StaticResource SectionHeadingStyle}"/>
+                                <Border Style="{StaticResource GroupPanelStyle}" Margin="0,0,0,8">
+                                    <StackPanel>
+                                        <DockPanel Style="{StaticResource RowPaddingStyle}">
+                                            <TextBlock DockPanel.Dock="Left" Text="Author" Style="{StaticResource MetaKeyStyle}" Width="140"/>
+                                            <TextBlock Text="Prem Sagar Pandey" FontSize="12.5" FontWeight="SemiBold"/>
+                                        </DockPanel>
+                                        <Border Style="{StaticResource RowDividerStyle}"/>
+
+                                        <Button Style="{StaticResource LinkRowButtonStyle}"
+                                                Command="{Binding OpenDeveloperLinkCommand}" CommandParameter="website">
+                                            <DockPanel>
+                                                <TextBlock DockPanel.Dock="Right" Text="↗" FontSize="12" Foreground="{DynamicResource TextMutedBrush}" VerticalAlignment="Center"/>
+                                                <TextBlock DockPanel.Dock="Left" Text="Website" Style="{StaticResource MetaKeyStyle}" Width="140"/>
+                                                <TextBlock Text="https://premsagarpandey.is-a.dev" Style="{StaticResource MetaValStyle}"/>
+                                            </DockPanel>
+                                        </Button>
+                                        <Border Style="{StaticResource RowDividerStyle}"/>
+
+                                        <Button Style="{StaticResource LinkRowButtonStyle}"
+                                                Command="{Binding OpenDeveloperLinkCommand}" CommandParameter="email">
+                                            <DockPanel>
+                                                <TextBlock DockPanel.Dock="Right" Text="↗" FontSize="12" Foreground="{DynamicResource TextMutedBrush}" VerticalAlignment="Center"/>
+                                                <TextBlock DockPanel.Dock="Left" Text="Email" Style="{StaticResource MetaKeyStyle}" Width="140"/>
+                                                <TextBlock Text="premsagarpandeycse@gmail.com" Style="{StaticResource MetaValStyle}"/>
+                                            </DockPanel>
+                                        </Button>
+                                        <Border Style="{StaticResource RowDividerStyle}"/>
+
+                                        <Button Style="{StaticResource LinkRowButtonStyle}"
+                                                Command="{Binding OpenDeveloperLinkCommand}" CommandParameter="github">
+                                            <DockPanel>
+                                                <TextBlock DockPanel.Dock="Right" Text="↗" FontSize="12" Foreground="{DynamicResource TextMutedBrush}" VerticalAlignment="Center"/>
+                                                <TextBlock DockPanel.Dock="Left" Text="GitHub" Style="{StaticResource MetaKeyStyle}" Width="140"/>
+                                                <TextBlock Text="github.com/premsagarpandey" Style="{StaticResource MetaValStyle}"/>
+                                            </DockPanel>
+                                        </Button>
+                                        <Border Style="{StaticResource RowDividerStyle}"/>
+
+                                        <Button Style="{StaticResource LinkRowButtonStyle}"
+                                                Command="{Binding OpenDeveloperLinkCommand}" CommandParameter="linkedin">
+                                            <DockPanel>
+                                                <TextBlock DockPanel.Dock="Right" Text="↗" FontSize="12" Foreground="{DynamicResource TextMutedBrush}" VerticalAlignment="Center"/>
+                                                <TextBlock DockPanel.Dock="Left" Text="LinkedIn" Style="{StaticResource MetaKeyStyle}" Width="140"/>
+                                                <TextBlock Text="linkedin.com/in/prem-sagar-pandey-2b0022382" Style="{StaticResource MetaValStyle}"/>
+                                            </DockPanel>
+                                        </Button>
+                                    </StackPanel>
+                                </Border>
+                            </StackPanel>
+                        </ScrollViewer>
+                    </TabItem>
+                </TabControl>
+            </Grid>
         </Grid>
+
+        <!-- Native Desktop Status Bar -->
+        <Border Grid.Row="1"
+                Background="{DynamicResource SidebarBackgroundBrush}"
+                BorderBrush="{DynamicResource BorderBrush}"
+                BorderThickness="0,1,0,0"
+                Padding="12,0">
+            <DockPanel VerticalAlignment="Center">
+                <TextBlock DockPanel.Dock="Right"
+                           Text="USB · DSTP/2 · AES-256-GCM · v1.0.0"
+                           FontSize="10.5"
+                           FontFamily="Cascadia Mono, Consolas"
+                           Foreground="{DynamicResource TextMutedBrush}"/>
+                <TextBlock Text="{Binding ActionFeedback}"
+                           FontSize="11"
+                           Foreground="{DynamicResource TextSecondaryBrush}"/>
+            </DockPanel>
+        </Border>
     </Grid>
 </Window>

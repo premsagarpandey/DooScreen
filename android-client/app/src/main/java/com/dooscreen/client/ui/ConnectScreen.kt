@@ -3,6 +3,7 @@ package com.dooscreen.client.ui
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -43,6 +44,7 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -84,16 +86,16 @@ fun ConnectScreen(
     }
 
     val headline = when (state.connectionState) {
-        ClientConnectionState.STREAMING -> "Phone display active"
-        ClientConnectionState.CONNECTED_WAITING_DISPLAY -> "Connected via USB"
-        ClientConnectionState.CONNECTING -> "Connecting..."
-        ClientConnectionState.ERROR -> "Connection issue"
+        ClientConnectionState.STREAMING -> "Active"
+        ClientConnectionState.CONNECTED_WAITING_DISPLAY -> "Connected"
+        ClientConnectionState.CONNECTING -> "Connecting"
+        ClientConnectionState.ERROR -> "Error"
         ClientConnectionState.DISCONNECTED -> "Disconnected"
     }
 
     val orientLabel = when (state.orientation) {
         "Landscape" -> "Normal"
-        "ReverseLandscape" -> "Flip 180°"
+        "ReverseLandscape" -> "180°"
         else -> "Auto"
     }
     var showAboutSheet by remember { mutableStateOf(false) }
@@ -102,7 +104,7 @@ fun ConnectScreen(
         modifier = Modifier
             .fillMaxSize()
             .background(DooBg)
-            .padding(horizontal = 32.dp, vertical = 20.dp)
+            .padding(horizontal = 28.dp, vertical = 20.dp)
     ) {
         Row(
             modifier = Modifier.fillMaxSize(),
@@ -114,29 +116,29 @@ fun ConnectScreen(
                 verticalArrangement = Arrangement.Center
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    DooScreenLogo(modifier = Modifier.size(40.dp))
-                    Spacer(Modifier.width(12.dp))
+                    DooScreenLogo(modifier = Modifier.size(30.dp))
+                    Spacer(Modifier.width(10.dp))
                     Column {
-                        Text("DooScreen", fontSize = 23.sp, fontWeight = FontWeight.SemiBold, color = DooTextPrimary)
-                        Text("USB extended display", fontSize = 12.sp, color = DooTextSecondary)
+                        Text("DooScreen", fontSize = 19.sp, fontWeight = FontWeight.SemiBold, color = DooTextPrimary)
+                        Text("USB extended display · DSTP/2", fontSize = 11.5.sp, fontFamily = FontFamily.Monospace, color = DooTextSecondary)
                     }
                 }
 
-                Spacer(Modifier.height(22.dp))
+                Spacer(Modifier.height(20.dp))
 
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Box(
                         modifier = Modifier
-                            .size(8.dp)
+                            .size(7.dp)
                             .clip(CircleShape)
                             .background(dotColor)
                     )
-                    Spacer(Modifier.width(9.dp))
-                    Text(headline, fontSize = 15.5.sp, fontWeight = FontWeight.Medium, color = DooTextPrimary)
+                    Spacer(Modifier.width(8.dp))
+                    Text(headline, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = DooTextPrimary)
                 }
 
-                Spacer(Modifier.height(6.dp))
-                Text(state.statusDetail, fontSize = 13.sp, color = DooTextSecondary)
+                Spacer(Modifier.height(4.dp))
+                Text(state.statusDetail, fontSize = 12.5.sp, color = DooTextSecondary)
 
                 val pCode = state.pairingCode
                 if (pCode != null && pCode.length == 6) {
@@ -144,43 +146,37 @@ fun ConnectScreen(
                     Column(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .clip(RoundedCornerShape(8.dp))
+                            .clip(RoundedCornerShape(5.dp))
                             .background(DooSurface)
-                            .border(1.dp, DooAccent, RoundedCornerShape(8.dp))
+                            .border(1.dp, Color(0xFF404040), RoundedCornerShape(5.dp))
                             .padding(14.dp),
                         verticalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
-                        Text(
-                            "Confirm pairing with ${state.pairingHostLabel ?: "laptop"}",
-                            fontSize = 12.5.sp,
-                            color = DooTextSecondary
-                        )
+                        Text("Verify pairing code · ${state.pairingHostLabel ?: "Windows host"}", fontSize = 12.sp, color = DooTextSecondary)
                         Text(
                             "${pCode.substring(0, 3)} ${pCode.substring(3, 6)}",
-                            fontSize = 26.sp,
+                            fontSize = 22.sp,
                             fontWeight = FontWeight.SemiBold,
+                            fontFamily = FontFamily.Monospace,
                             color = DooTextPrimary,
                             letterSpacing = 2.sp
                         )
-                        FlowRow(
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             Button(
                                 onClick = onApprovePairing,
                                 colors = ButtonDefaults.buttonColors(containerColor = DooAccent, contentColor = DooOnAccent),
-                                shape = RoundedCornerShape(6.dp)
+                                shape = RoundedCornerShape(4.dp)
                             ) {
-                                Text("Match", fontWeight = FontWeight.SemiBold)
+                                Text("Match", fontWeight = FontWeight.SemiBold, fontSize = 12.5.sp)
                             }
-                            OutlinedButton(onClick = onRejectPairing, shape = RoundedCornerShape(6.dp)) {
-                                Text("Cancel", color = DooTextPrimary)
+                            OutlinedButton(onClick = onRejectPairing, shape = RoundedCornerShape(4.dp)) {
+                                Text("Reject", color = DooTextPrimary, fontSize = 12.5.sp)
                             }
                         }
                     }
                 }
 
-                Spacer(Modifier.height(22.dp))
+                Spacer(Modifier.height(20.dp))
                 FlowRow(
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                     verticalArrangement = Arrangement.spacedBy(8.dp)
@@ -191,23 +187,23 @@ fun ConnectScreen(
                         Button(
                             onClick = onConnect,
                             colors = ButtonDefaults.buttonColors(containerColor = DooAccent, contentColor = DooOnAccent),
-                            shape = RoundedCornerShape(6.dp)
+                            shape = RoundedCornerShape(4.dp)
                         ) {
-                            Text("Connect USB", fontWeight = FontWeight.SemiBold)
+                            Text("Connect", fontWeight = FontWeight.SemiBold, fontSize = 12.5.sp)
                         }
                     } else {
-                        OutlinedButton(onClick = onDisconnect, shape = RoundedCornerShape(6.dp)) {
-                            Text("Disconnect", color = DooTextPrimary)
+                        OutlinedButton(onClick = onDisconnect, shape = RoundedCornerShape(4.dp)) {
+                            Text("Disconnect", color = DooTextPrimary, fontSize = 12.5.sp)
                         }
                     }
-                    OutlinedButton(onClick = onOpenUsbTethering, shape = RoundedCornerShape(6.dp)) {
-                        Text("USB tethering", color = DooTextPrimary)
+                    OutlinedButton(onClick = onOpenUsbTethering, shape = RoundedCornerShape(4.dp)) {
+                        Text("USB tethering", color = DooTextPrimary, fontSize = 12.5.sp)
                     }
-                    OutlinedButton(onClick = { onToggleSettings(true) }, shape = RoundedCornerShape(6.dp)) {
-                        Text("Options", color = DooTextPrimary)
+                    OutlinedButton(onClick = { onToggleSettings(true) }, shape = RoundedCornerShape(4.dp)) {
+                        Text("Options", color = DooTextPrimary, fontSize = 12.5.sp)
                     }
-                    OutlinedButton(onClick = { showAboutSheet = true }, shape = RoundedCornerShape(6.dp)) {
-                        Text("About", color = DooTextPrimary)
+                    OutlinedButton(onClick = { showAboutSheet = true }, shape = RoundedCornerShape(4.dp)) {
+                        Text("About", color = DooTextPrimary, fontSize = 12.5.sp)
                     }
                 }
             }
@@ -215,22 +211,17 @@ fun ConnectScreen(
             Column(
                 modifier = Modifier
                     .weight(0.95f)
-                    .clip(RoundedCornerShape(8.dp))
+                    .clip(RoundedCornerShape(5.dp))
                     .background(DooSurface)
-                    .border(1.dp, DooBorder, RoundedCornerShape(8.dp))
-                    .padding(18.dp),
-                verticalArrangement = Arrangement.spacedBy(11.dp)
+                    .border(1.dp, DooBorder, RoundedCornerShape(5.dp))
             ) {
-                Text("Device", fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = DooTextSecondary)
-                StatusRow("Hardware", state.deviceSummary)
-                StatusRow("Decoder", state.decoderName)
-                StatusRow("Fit / Orientation", "${state.scaleMode.name} · $orientLabel")
-                Spacer(Modifier.height(2.dp))
-                Text(
-                    "Encrypted USB cable only (AES-256-GCM) — no internet, Wi-Fi, or cloud.",
-                    fontSize = 11.5.sp,
-                    color = DooTextSecondary
-                )
+                MetaRow("Hardware", state.deviceSummary)
+                HorizontalDivider(color = Color(0xFF171717), modifier = Modifier.padding(horizontal = 14.dp))
+                MetaRow("Decoder", state.decoderName)
+                HorizontalDivider(color = Color(0xFF171717), modifier = Modifier.padding(horizontal = 14.dp))
+                MetaRow("Output", "${state.scaleMode.name} · $orientLabel")
+                HorizontalDivider(color = Color(0xFF171717), modifier = Modifier.padding(horizontal = 14.dp))
+                MetaRow("Transport", "USB · AES-256-GCM")
             }
         }
     }
@@ -241,26 +232,25 @@ fun ConnectScreen(
                 modifier = Modifier
                     .fillMaxWidth()
                     .verticalScroll(rememberScrollState())
-                    .padding(horizontal = 24.dp, vertical = 12.dp),
-                verticalArrangement = Arrangement.spacedBy(14.dp)
+                    .padding(horizontal = 24.dp, vertical = 8.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
-                Text("Options", fontSize = 18.sp, fontWeight = FontWeight.SemiBold, color = DooTextPrimary)
+                Text("Options", fontSize = 16.sp, fontWeight = FontWeight.SemiBold, color = DooTextPrimary)
 
-                SettingToggleRow("Full screen (hide clock & battery)", state.immersiveFullScreen, onSetImmersiveFullScreen)
+                SettingToggleRow("Immersive full screen", state.immersiveFullScreen, onSetImmersiveFullScreen)
                 SettingToggleRow("Keep screen awake while streaming", state.keepScreenOn, onSetKeepScreenOn)
-                SettingToggleRow("Show status pill", state.showOverlay) { onToggleOverlay() }
+                SettingToggleRow("Show status overlay", state.showOverlay) { onToggleOverlay() }
+
+                HorizontalDivider(color = Color(0xFF1E1E1E))
 
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Column {
-                        Text("Screen fit", fontSize = 14.sp, color = DooTextPrimary)
-                        Text("Fit shows everything; Fill stretches edge to edge.", fontSize = 12.sp, color = DooTextSecondary)
-                    }
-                    OutlinedButton(onClick = onCycleScaleMode, shape = RoundedCornerShape(6.dp)) {
-                        Text(state.scaleMode.name, color = DooTextPrimary)
+                    Text("Scaling", fontSize = 13.5.sp, color = DooTextPrimary)
+                    OutlinedButton(onClick = onCycleScaleMode, shape = RoundedCornerShape(4.dp)) {
+                        Text(state.scaleMode.name, color = DooTextPrimary, fontSize = 12.5.sp)
                     }
                 }
 
@@ -269,52 +259,23 @@ fun ConnectScreen(
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Column {
-                        Text("Rotation", fontSize = 14.sp, color = DooTextPrimary)
-                        Text("Flip 180° to keep the USB cable on the comfortable side.", fontSize = 12.sp, color = DooTextSecondary)
-                    }
-                    OutlinedButton(onClick = onCycleOrientation, shape = RoundedCornerShape(6.dp)) {
-                        Text(orientLabel, color = DooTextPrimary)
+                    Text("Orientation", fontSize = 13.5.sp, color = DooTextPrimary)
+                    OutlinedButton(onClick = onCycleOrientation, shape = RoundedCornerShape(4.dp)) {
+                        Text(orientLabel, color = DooTextPrimary, fontSize = 12.5.sp)
                     }
                 }
+
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Column(modifier = Modifier.weight(1f)) {
-                        Text("Paired laptops (${state.pairedHostCount})", fontSize = 14.sp, color = DooTextPrimary)
-                        Text("Keys are stored hardware-protected in Android Keystore.", fontSize = 12.sp, color = DooTextSecondary)
+                        Text("Trusted hosts (${state.pairedHostCount})", fontSize = 13.5.sp, color = DooTextPrimary)
+                        Text("Android Keystore AES-256-GCM", fontSize = 11.5.sp, color = DooTextSecondary)
                     }
-                    OutlinedButton(onClick = onForgetPairedHosts, shape = RoundedCornerShape(6.dp)) {
-                        Text("Forget", color = DooTextPrimary)
-                    }
-                }
-                HorizontalDivider(color = DooBorder)
-                Text("About developer", fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = DooTextSecondary)
-                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                    Text("Prem Sagar Pandey", fontSize = 14.5.sp, fontWeight = FontWeight.SemiBold, color = DooTextPrimary)
-                    Text("premsagarpandey.is-a.dev · premsagarpandeycse@gmail.com", fontSize = 12.sp, color = DooTextSecondary)
-                }
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    Button(
-                        onClick = { onOpenDeveloperLink("website") },
-                        colors = ButtonDefaults.buttonColors(containerColor = DooAccent, contentColor = DooOnAccent),
-                        shape = RoundedCornerShape(6.dp)
-                    ) {
-                        Text("Website", fontWeight = FontWeight.SemiBold, fontSize = 12.5.sp)
-                    }
-                    OutlinedButton(onClick = { onOpenDeveloperLink("email") }, shape = RoundedCornerShape(6.dp)) {
-                        Text("Email", color = DooTextPrimary, fontSize = 12.5.sp)
-                    }
-                    OutlinedButton(onClick = { onOpenDeveloperLink("github") }, shape = RoundedCornerShape(6.dp)) {
-                        Text("GitHub", color = DooTextPrimary, fontSize = 12.5.sp)
-                    }
-                    OutlinedButton(onClick = { onOpenDeveloperLink("linkedin") }, shape = RoundedCornerShape(6.dp)) {
-                        Text("LinkedIn", color = DooTextPrimary, fontSize = 12.5.sp)
+                    OutlinedButton(onClick = onForgetPairedHosts, shape = RoundedCornerShape(4.dp)) {
+                        Text("Forget", color = DooTextPrimary, fontSize = 12.5.sp)
                     }
                 }
                 Spacer(Modifier.height(14.dp))
@@ -328,52 +289,78 @@ fun ConnectScreen(
                 modifier = Modifier
                     .fillMaxWidth()
                     .verticalScroll(rememberScrollState())
-                    .padding(horizontal = 24.dp, vertical = 12.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp)
+                    .padding(horizontal = 24.dp, vertical = 8.dp)
             ) {
-                Text("About DooScreen", fontSize = 18.sp, fontWeight = FontWeight.SemiBold, color = DooTextPrimary)
-                Text(
-                    "Version 1.0.0 · End-to-end encrypted USB extended display (DSTP/2). MIT License.",
-                    fontSize = 12.5.sp,
-                    color = DooTextSecondary
-                )
-                HorizontalDivider(color = DooBorder)
-                Text("About developer", fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = DooTextSecondary)
-                Text("Prem Sagar Pandey", fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = DooTextPrimary)
-                Text("https://premsagarpandey.is-a.dev", fontSize = 12.5.sp, color = DooTextSecondary)
-                Text("premsagarpandeycse@gmail.com", fontSize = 12.5.sp, color = DooTextSecondary)
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                Text("About", fontSize = 16.sp, fontWeight = FontWeight.SemiBold, color = DooTextPrimary)
+                Spacer(Modifier.height(10.dp))
+
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(5.dp))
+                        .background(DooBg)
+                        .border(1.dp, DooBorder, RoundedCornerShape(5.dp))
                 ) {
-                    Button(
-                        onClick = { onOpenDeveloperLink("website") },
-                        colors = ButtonDefaults.buttonColors(containerColor = DooAccent, contentColor = DooOnAccent),
-                        shape = RoundedCornerShape(6.dp)
-                    ) {
-                        Text("Website", fontWeight = FontWeight.SemiBold, fontSize = 12.5.sp)
-                    }
-                    OutlinedButton(onClick = { onOpenDeveloperLink("email") }, shape = RoundedCornerShape(6.dp)) {
-                        Text("Email", color = DooTextPrimary, fontSize = 12.5.sp)
-                    }
-                    OutlinedButton(onClick = { onOpenDeveloperLink("github") }, shape = RoundedCornerShape(6.dp)) {
-                        Text("GitHub", color = DooTextPrimary, fontSize = 12.5.sp)
-                    }
-                    OutlinedButton(onClick = { onOpenDeveloperLink("linkedin") }, shape = RoundedCornerShape(6.dp)) {
-                        Text("LinkedIn", color = DooTextPrimary, fontSize = 12.5.sp)
-                    }
+                    MetaRow("Version", "1.0.0")
+                    HorizontalDivider(color = Color(0xFF171717), modifier = Modifier.padding(horizontal = 14.dp))
+                    MetaRow("Protocol", "DSTP/2 · ECDH P-256 / AES-256-GCM")
+                    HorizontalDivider(color = Color(0xFF171717), modifier = Modifier.padding(horizontal = 14.dp))
+                    MetaRow("License", "MIT License")
                 }
+
                 Spacer(Modifier.height(14.dp))
+                Text("Developer", fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = Color(0xFF737373))
+                Spacer(Modifier.height(6.dp))
+
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(5.dp))
+                        .background(DooBg)
+                        .border(1.dp, DooBorder, RoundedCornerShape(5.dp))
+                ) {
+                    MetaRow("Author", "Prem Sagar Pandey")
+                    HorizontalDivider(color = Color(0xFF171717), modifier = Modifier.padding(horizontal = 14.dp))
+                    LinkRow("Website", "https://premsagarpandey.is-a.dev") { onOpenDeveloperLink("website") }
+                    HorizontalDivider(color = Color(0xFF171717), modifier = Modifier.padding(horizontal = 14.dp))
+                    LinkRow("Email", "premsagarpandeycse@gmail.com") { onOpenDeveloperLink("email") }
+                    HorizontalDivider(color = Color(0xFF171717), modifier = Modifier.padding(horizontal = 14.dp))
+                    LinkRow("GitHub", "github.com/premsagarpandey") { onOpenDeveloperLink("github") }
+                    HorizontalDivider(color = Color(0xFF171717), modifier = Modifier.padding(horizontal = 14.dp))
+                    LinkRow("LinkedIn", "linkedin.com/in/prem-sagar-pandey-2b0022382") { onOpenDeveloperLink("linkedin") }
+                }
+                Spacer(Modifier.height(16.dp))
             }
         }
     }
 }
 
 @Composable
-private fun StatusRow(label: String, value: String) {
-    Column {
-        Text(label, fontSize = 11.sp, color = Color(0xFF737373))
-        Text(value, fontSize = 12.5.sp, color = DooTextPrimary)
+private fun MetaRow(label: String, value: String) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 14.dp, vertical = 10.dp),
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Text(label, fontSize = 11.5.sp, color = Color(0xFF737373), modifier = Modifier.width(74.dp))
+        Text(value, fontSize = 12.sp, fontFamily = FontFamily.Monospace, color = DooTextPrimary)
+    }
+}
+
+@Composable
+private fun LinkRow(label: String, value: String, onClick: () -> Unit) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable { onClick() }
+            .padding(horizontal = 14.dp, vertical = 11.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Text(label, fontSize = 11.5.sp, color = Color(0xFF737373), modifier = Modifier.width(74.dp))
+        Text(value, fontSize = 12.sp, fontFamily = FontFamily.Monospace, color = DooTextPrimary, modifier = Modifier.weight(1f))
+        Text("↗", fontSize = 12.sp, color = Color(0xFF737373))
     }
 }
 
@@ -384,14 +371,14 @@ private fun SettingToggleRow(label: String, checked: Boolean, onCheckedChange: (
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Text(label, fontSize = 14.sp, color = DooTextPrimary, modifier = Modifier.weight(1f))
+        Text(label, fontSize = 13.5.sp, color = DooTextPrimary, modifier = Modifier.weight(1f))
         Switch(
             checked = checked,
             onCheckedChange = onCheckedChange,
             colors = SwitchDefaults.colors(
                 checkedThumbColor = DooOnAccent,
                 checkedTrackColor = DooAccent,
-                uncheckedThumbColor = Color(0xFF8E8E8E),
+                uncheckedThumbColor = Color(0xFF808080),
                 uncheckedTrackColor = Color(0xFF141414)
             )
         )
@@ -407,20 +394,20 @@ private fun DooScreenLogo(modifier: Modifier = Modifier) {
             color = DooAccent,
             topLeft = Offset(w * 0.08f, h * 0.16f),
             size = Size(w * 0.56f, h * 0.44f),
-            cornerRadius = CornerRadius(w * 0.08f, w * 0.08f),
+            cornerRadius = CornerRadius(w * 0.06f, w * 0.06f),
             style = Stroke(width = w * 0.065f)
         )
         drawRoundRect(
             color = DooBg,
             topLeft = Offset(w * 0.42f, h * 0.36f),
             size = Size(w * 0.48f, h * 0.36f),
-            cornerRadius = CornerRadius(w * 0.07f, w * 0.07f)
+            cornerRadius = CornerRadius(w * 0.05f, w * 0.05f)
         )
         drawRoundRect(
             color = DooTextPrimary,
             topLeft = Offset(w * 0.42f, h * 0.36f),
             size = Size(w * 0.48f, h * 0.36f),
-            cornerRadius = CornerRadius(w * 0.07f, w * 0.07f),
+            cornerRadius = CornerRadius(w * 0.05f, w * 0.05f),
             style = Stroke(width = w * 0.055f)
         )
         drawLine(
