@@ -73,9 +73,16 @@ public sealed class WindowRescueService
                 cx >= vm.Left && cx < vm.Left + vm.Width &&
                 cy >= vm.Top && cy < vm.Top + vm.Height);
 
-            // Also catch windows whose left edge is past the primary right edge (common with maximized windows straddling border).
-            if (!isOnVirtual && rect.Left >= pRight - 20)
-                isOnVirtual = true;
+            // Also catch windows straddling any edge (Left, Right, Top, or Bottom) into a virtual display.
+            if (!isOnVirtual)
+            {
+                isOnVirtual = virtualMonitors.Any(vm =>
+                    rect.Left < vm.Left + vm.Width - 20 &&
+                    rect.Right > vm.Left + 20 &&
+                    rect.Top < vm.Top + vm.Height - 20 &&
+                    rect.Bottom > vm.Top + 20 &&
+                    (cx < pLeft || cx >= pRight || cy < pTop || cy >= pBottom));
+            }
 
             if (!isOnVirtual) return true;
 

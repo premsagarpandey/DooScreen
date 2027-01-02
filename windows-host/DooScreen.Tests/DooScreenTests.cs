@@ -200,6 +200,23 @@ public sealed class AntiMirrorTopologyTests
         Assert.Equal(@"\\.\DISPLAY2", snap.TargetVirtualMonitor?.DeviceName);
         Assert.Null(snap.BlockingReason);
     }
+
+    [Theory]
+    [InlineData(DisplayPosition.Left, -964, 324)]
+    [InlineData(DisplayPosition.Right, 1920, 324)]
+    [InlineData(DisplayPosition.Top, 478, -432)]
+    [InlineData(DisplayPosition.Bottom, 478, 1080)]
+    public void ComputeAndInferMonitorPosition_CentersAllFourDirections(DisplayPosition pos, int expectedX, int expectedY)
+    {
+        var (x, y) = WindowsCcdDisplayManager.ComputeMonitorPosition(Primary, 964, 432, pos);
+        Assert.Equal(expectedX, x);
+        Assert.Equal(expectedY, y);
+
+        var secondary = new MonitorDescriptor(
+            @"\\.\DISPLAY5", "Virtual", "Virtual Display Driver", @"ROOT\MttVDD",
+            x, y, 964, 432, 60, 1.0, IsPrimary: false, IsActive: true, IsVirtualAdapter: true, "MttVDD");
+        Assert.Equal(pos, WindowsCcdDisplayManager.InferRelativePosition(Primary, secondary));
+    }
 }
 
 public sealed class CoordinateMapperTests

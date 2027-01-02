@@ -9,10 +9,11 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -23,6 +24,7 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -85,36 +87,53 @@ private fun VideoSurfaceView(
     val currentOnAvailable by rememberUpdatedState(onSurfaceAvailable)
     val currentOnDestroyed by rememberUpdatedState(onSurfaceDestroyed)
 
-    val surfaceModifier = if (scaleMode == ScaleMode.FILL) {
-        Modifier.fillMaxSize()
-    } else {
-        Modifier
+    // Compute exact aspect-preserving dp size so neither FIT nor FILL ever distorts the desktop.
+    BoxWithConstraints(
+        modifier = Modifier
             .fillMaxSize()
-            .aspectRatio(videoAspect, matchHeightConstraintsFirst = true)
-    }
-
-    AndroidView(
-        modifier = surfaceModifier,
-        factory = { context ->
-            SurfaceView(context).apply {
-                setZOrderOnTop(false)
-                holder.setFormat(PixelFormat.OPAQUE)
-                holder.addCallback(object : SurfaceHolder.Callback {
-                    override fun surfaceCreated(holder: SurfaceHolder) {
-                        currentOnAvailable(holder.surface)
-                    }
-
-                    override fun surfaceChanged(holder: SurfaceHolder, format: Int, width: Int, height: Int) {
-                        currentOnAvailable(holder.surface)
-                    }
-
-                    override fun surfaceDestroyed(holder: SurfaceHolder) {
-                        currentOnDestroyed()
-                    }
-                })
+            .clipToBounds(),
+        contentAlignment = Alignment.Center
+    ) {
+        val safeW = maxWidth.coerceAtLeast(1.dp)
+        val safeH = maxHeight.coerceAtLeast(1.dp)
+        val containerAspect = (safeW / safeH).coerceIn(0.25f, 4.0f)
+        val (targetW, targetH) = if (scaleMode == ScaleMode.FILL) {
+            if (containerAspect > videoAspect) {
+                safeW to (safeW / videoAspect)
+            } else {
+                (safeH * videoAspect) to safeH
+            }
+        } else {
+            if (containerAspect > videoAspect) {
+                (safeH * videoAspect) to safeH
+            } else {
+                safeW to (safeW / videoAspect)
             }
         }
-    )
+
+        AndroidView(
+            modifier = Modifier.requiredSize(width = targetW, height = targetH),
+            factory = { context ->
+                SurfaceView(context).apply {
+                    setZOrderOnTop(false)
+                    holder.setFormat(PixelFormat.OPAQUE)
+                    holder.addCallback(object : SurfaceHolder.Callback {
+                        override fun surfaceCreated(holder: SurfaceHolder) {
+                            currentOnAvailable(holder.surface)
+                        }
+
+                        override fun surfaceChanged(holder: SurfaceHolder, format: Int, width: Int, height: Int) {
+                            currentOnAvailable(holder.surface)
+                        }
+
+                        override fun surfaceDestroyed(holder: SurfaceHolder) {
+                            currentOnDestroyed()
+                        }
+                    })
+                }
+            }
+        )
+    }
 }
 
 @Composable

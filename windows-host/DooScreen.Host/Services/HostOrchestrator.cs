@@ -286,16 +286,26 @@ public sealed class HostOrchestrator : IDisposable
         updated.PhonePosition = position;
         SaveSettings(updated);
 
+        string phrase = position switch
+        {
+            DisplayPosition.Left => "to the left of your laptop",
+            DisplayPosition.Top => "above your laptop",
+            DisplayPosition.Bottom => "below your laptop",
+            _ => "to the right of your laptop"
+        };
+
         RefreshEnvironment();
         if (LatestTopology?.TargetVirtualMonitor is { } vm)
         {
             bool ok = _displayService.TrySetMonitorPosition(vm.DeviceName, position, out var err);
             RefreshEnvironment();
+            if (ok && LatestTopology?.TargetVirtualMonitor is { } movedVm)
+                _streamPipeline.UpdateMonitorOrigin(movedVm.Left, movedVm.Top);
             return ok
-                ? (true, $"Phone display moved to the {position.ToString().ToLowerInvariant()} side.")
+                ? (true, $"Phone display moved {phrase}.")
                 : (false, err ?? "Could not move phone display.");
         }
-        return (true, $"Saved: phone will appear on the {position.ToString().ToLowerInvariant()} when connected.");
+        return (true, $"Saved: phone will appear {phrase} when connected.");
     }
 
     public async Task EnableExtendModeAsync()

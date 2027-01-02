@@ -189,6 +189,12 @@ public sealed class DxgiVirtualMonitorCapture : IDisposable
         }
     }
 
+    public void UpdateMonitorOrigin(int left, int top)
+    {
+        Volatile.Write(ref _monitorLeft, left);
+        Volatile.Write(ref _monitorTop, top);
+    }
+
     public bool TryGetCursorState(out int relX, out int relY, out IntPtr cursorHandle, out bool isInsideMonitor)
     {
         relX = -1;
@@ -201,9 +207,9 @@ public sealed class DxgiVirtualMonitorCapture : IDisposable
             return false;
 
         cursorHandle = ci.hCursor;
-        relX = ci.ptScreenPos.X - _monitorLeft;
-        relY = ci.ptScreenPos.Y - _monitorTop;
-        isInsideMonitor = relX >= -64 && relX < _width + 64 && relY >= -64 && relY < _height + 64;
+        relX = ci.ptScreenPos.X - Volatile.Read(ref _monitorLeft);
+        relY = ci.ptScreenPos.Y - Volatile.Read(ref _monitorTop);
+        isInsideMonitor = relX >= -16 && relX < _width + 16 && relY >= -16 && relY < _height + 16;
         return true;
     }
 

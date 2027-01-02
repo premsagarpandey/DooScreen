@@ -54,8 +54,10 @@ public enum AppThemeMode
 
 public enum DisplayPosition
 {
-    Left,
-    Right
+    Left = 0,
+    Right = 1,
+    Top = 2,
+    Bottom = 3
 }
 
 public enum PhoneOrientation

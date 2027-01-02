@@ -67,6 +67,8 @@ public sealed class VirtualDisplayStreamPipeline : IDisposable
 
     public void RequestKeyframe(bool immediate = false) => _encoder?.RequestKeyframe(immediate);
 
+    public void UpdateMonitorOrigin(int left, int top) => _capture?.UpdateMonitorOrigin(left, top);
+
     public void Start(
         MonitorDescriptor virtualMonitor,
         QualityPreset preset,

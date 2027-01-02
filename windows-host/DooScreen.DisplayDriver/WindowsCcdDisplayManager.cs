@@ -164,6 +164,41 @@ public sealed class WindowsCcdDisplayManager : IDisplayTopologyService
         return false;
     }
 
+    public static (int X, int Y) ComputeMonitorPosition(
+        MonitorDescriptor primary,
+        int targetWidth,
+        int targetHeight,
+        DisplayPosition position) => position switch
+    {
+        DisplayPosition.Left => (
+            primary.Left - targetWidth,
+            primary.Top + (primary.Height - targetHeight) / 2),
+        DisplayPosition.Top => (
+            primary.Left + (primary.Width - targetWidth) / 2,
+            primary.Top - targetHeight),
+        DisplayPosition.Bottom => (
+            primary.Left + (primary.Width - targetWidth) / 2,
+            primary.Top + primary.Height),
+        _ => (
+            primary.Left + primary.Width,
+            primary.Top + (primary.Height - targetHeight) / 2)
+    };
+
+    public static DisplayPosition InferRelativePosition(MonitorDescriptor primary, MonitorDescriptor secondary)
+    {
+        double pCx = primary.Left + primary.Width * 0.5;
+        double pCy = primary.Top + primary.Height * 0.5;
+        double sCx = secondary.Left + secondary.Width * 0.5;
+        double sCy = secondary.Top + secondary.Height * 0.5;
+
+        double nx = (sCx - pCx) / Math.Max(1.0, (primary.Width + secondary.Width) * 0.5);
+        double ny = (sCy - pCy) / Math.Max(1.0, (primary.Height + secondary.Height) * 0.5);
+
+        if (Math.Abs(ny) > Math.Abs(nx))
+            return ny < 0 ? DisplayPosition.Top : DisplayPosition.Bottom;
+        return nx < 0 ? DisplayPosition.Left : DisplayPosition.Right;
+    }
+
     public bool TrySetMonitorPosition(string deviceName, DisplayPosition position, out string? error)
     {
         error = null;
@@ -188,10 +223,7 @@ public sealed class WindowsCcdDisplayManager : IDisplayTopologyService
             return false;
         }
 
-        int targetX = position == DisplayPosition.Left
-            ? primary.Left - (int)dm.dmPelsWidth
-            : primary.Left + primary.Width;
-        int targetY = primary.Top;
+        var (targetX, targetY) = ComputeMonitorPosition(primary, (int)dm.dmPelsWidth, (int)dm.dmPelsHeight, position);
 
         if (dm.dmPositionX == targetX && dm.dmPositionY == targetY)
             return true;

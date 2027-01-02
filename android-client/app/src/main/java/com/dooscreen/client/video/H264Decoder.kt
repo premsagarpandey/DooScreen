@@ -86,8 +86,8 @@ class H264Decoder(
         val isConfig = (frame.flags and ProtocolConstants.FLAG_CODEC_CONFIG) != 0
 
         if (isKey || isConfig) {
-            // Always prioritize fresh IDR/config frames: evict stale queued frames so latency stays minimal.
-            if (queue.remainingCapacity() == 0) {
+            // Fresh IDR immediately replaces stale queued P-frames for minimal latency & glitch-free recovery.
+            if (isKey || queue.remainingCapacity() == 0) {
                 queue.clear()
             }
             queue.offer(frame)
@@ -186,7 +186,16 @@ class H264Decoder(
                     }
                     if (isKey) waitingForKeyframe = false
 
-                    feedInput(item)
+                    feedInput(item, info, System.nanoTime() - lastFrameNs)?.let { res ->
+                        fpsFrames += res.renderedCount
+                        if (res.drained) outputDrained = true
+                        if (res.error) {
+                            releaseCodec()
+                            waitingForKeyframe = true
+                            outputDrained = true
+                            requestKeyframeThrottled()
+                        }
+                    }
                 }
 
                 val cPost = codec
@@ -301,24 +310,31 @@ class H264Decoder(
         }
     }
 
-    private fun feedInput(item: QueuedVideoFrame) {
-        val c = codec ?: return
+    private fun feedInput(item: QueuedVideoFrame, info: MediaCodec.BufferInfo, idleNs: Long): DrainResult? {
+        val c = codec ?: return null
+        var drainResult: DrainResult? = null
         try {
-            val inIdx = c.dequeueInputBuffer(15_000)
+            var inIdx = c.dequeueInputBuffer(4_000)
+            if (inIdx < 0) {
+                // Drain outputs first to free input buffers on MediaTek/Qualcomm decoders before dropping.
+                drainResult = drainOutput(c, info, idleNs)
+                if (drainResult.error) return drainResult
+                inIdx = c.dequeueInputBuffer(4_000)
+            }
             if (inIdx < 0) {
                 // Never silently drop a P-frame without recovering from a clean IDR.
                 waitingForKeyframe = true
                 requestKeyframeThrottled()
-                return
+                return drainResult
             }
-            val buf = c.getInputBuffer(inIdx) ?: return
+            val buf = c.getInputBuffer(inIdx) ?: return drainResult
             buf.clear()
             val data = item.payload.annexBData
             if (data.size > buf.remaining()) {
                 c.queueInputBuffer(inIdx, 0, 0, item.timestampUs, 0)
                 waitingForKeyframe = true
                 requestKeyframeThrottled()
-                return
+                return drainResult
             }
             buf.put(data)
             val isKey = (item.flags and ProtocolConstants.FLAG_KEYFRAME) != 0
@@ -332,11 +348,13 @@ class H264Decoder(
                 else -> 0
             }
             c.queueInputBuffer(inIdx, 0, data.size, item.timestampUs, codecFlags)
+            return drainResult
         } catch (ex: Exception) {
             Log.w(tag, "Codec input error, recovering: ${ex.message}")
             releaseCodec()
             waitingForKeyframe = true
             requestKeyframeThrottled()
+            return drainResult
         }
     }
 

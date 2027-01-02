@@ -250,29 +250,37 @@ public sealed class MediaFoundationH264Encoder : IDisposable
             return DrainSyncOutput(timestampUs, startTicks);
         }
 
-        // Async hardware MFT (Intel Quick Sync): pump events until our frame is accepted or output arrives.
+        // Async hardware MFT (Intel Quick Sync): drain any buffered output AND guarantee inputSample is submitted.
         bool inputSubmitted = false;
         EncodedVideoPacket? latestOutput = null;
-        for (int spin = 0; spin < 16; spin++)
+        for (int spin = 0; spin < 24; spin++)
         {
             using var ev = _eventGen!.GetEvent(0);
             var type = ev.EventType;
-            if (type == MediaEventTypes.TransformNeedInput && !inputSubmitted)
+            if (type == MediaEventTypes.TransformNeedInput)
             {
-                _transform.ProcessInput(0, inputSample, 0);
-                inputSubmitted = true;
+                if (!inputSubmitted)
+                {
+                    _transform.ProcessInput(0, inputSample, 0);
+                    inputSubmitted = true;
+                    if (latestOutput is not null)
+                        return latestOutput;
+                }
+                else
+                {
+                    // Encoder accepted input and needs more frames before emitting next output.
+                    return latestOutput;
+                }
             }
             else if (type == MediaEventTypes.TransformHaveOutput)
             {
-                latestOutput = DrainSyncOutput(timestampUs, startTicks);
-                if (latestOutput is not null)
-                    return latestOutput;
-                // Renegotiation happened; continue spinning to receive the real encoded frame.
-            }
-            else if (type == MediaEventTypes.TransformNeedInput && inputSubmitted)
-            {
-                // Encoder buffered the input (needs more frames before emitting first packet).
-                return latestOutput;
+                var pkt = DrainSyncOutput(timestampUs, startTicks);
+                if (pkt is not null)
+                {
+                    latestOutput = pkt;
+                    if (inputSubmitted)
+                        return latestOutput;
+                }
             }
         }
         return latestOutput;
@@ -338,6 +346,8 @@ public sealed class MediaFoundationH264Encoder : IDisposable
         {
             using var renegotiated = _transform.GetOutputAvailableType(0, 0);
             _transform.SetOutputType(0, renegotiated, 0);
+            // Re-apply low-latency CBR & tight VBV after renegotiation so the initial IDR stays small.
+            ApplyLowLatencyCodecSettings();
             _logger.Info("Encoder", "Renegotiated H.264 output stream type with MFT.");
             return null;
         }

@@ -268,29 +268,34 @@
                                 <Border Style="{StaticResource GroupPanelStyle}">
                                     <StackPanel>
                                         <DockPanel Margin="14,12">
-                                            <Grid DockPanel.Dock="Left" Width="154" Height="48" Margin="0,0,18,0" VerticalAlignment="Center">
+                                            <Grid DockPanel.Dock="Left" Width="156" Height="88" Margin="0,0,18,0" VerticalAlignment="Center">
+                                                <Grid.RowDefinitions>
+                                                    <RowDefinition Height="24"/>
+                                                    <RowDefinition Height="*"/>
+                                                    <RowDefinition Height="24"/>
+                                                </Grid.RowDefinitions>
                                                 <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="44"/>
                                                     <ColumnDefinition Width="*"/>
-                                                    <ColumnDefinition Width="5"/>
-                                                    <ColumnDefinition Width="*"/>
+                                                    <ColumnDefinition Width="44"/>
                                                 </Grid.ColumnDefinitions>
-                                                <Border Grid.Column="{Binding LaptopBoxColumn}"
+                                                <Border Grid.Row="1" Grid.Column="1" Margin="3,2"
                                                         Background="{DynamicResource MonitorBoxBrush}"
                                                         BorderBrush="{DynamicResource MonitorBoxBorderBrush}"
                                                         BorderThickness="1" CornerRadius="3">
                                                     <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
-                                                        <TextBlock Text="1" FontSize="11.5" FontWeight="SemiBold" FontFamily="Cascadia Mono, Consolas" HorizontalAlignment="Center"/>
-                                                        <TextBlock Text="Laptop" FontSize="10" Foreground="{DynamicResource TextMutedBrush}" HorizontalAlignment="Center"/>
+                                                        <TextBlock Text="1" FontSize="11" FontWeight="SemiBold" FontFamily="Cascadia Mono, Consolas" HorizontalAlignment="Center"/>
+                                                        <TextBlock Text="Laptop" FontSize="9.5" Foreground="{DynamicResource TextMutedBrush}" HorizontalAlignment="Center"/>
                                                     </StackPanel>
                                                 </Border>
-                                                <Border Grid.Column="{Binding PhoneBoxColumn}"
+                                                <Border Grid.Row="{Binding PhoneBoxRow}" Grid.Column="{Binding PhoneBoxColumn}"
+                                                        Width="{Binding PhoneBoxWidth}" Height="{Binding PhoneBoxHeight}"
+                                                        VerticalAlignment="Center" HorizontalAlignment="Center"
                                                         Background="{DynamicResource MonitorBoxActiveBrush}"
                                                         BorderBrush="{DynamicResource StrongBorderBrush}"
-                                                        BorderThickness="1" CornerRadius="3" Height="34" VerticalAlignment="Center">
-                                                    <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
-                                                        <TextBlock Text="2" FontSize="10.5" FontWeight="SemiBold" FontFamily="Cascadia Mono, Consolas" HorizontalAlignment="Center"/>
-                                                        <TextBlock Text="Phone" FontSize="9.5" Foreground="{DynamicResource TextSecondaryBrush}" HorizontalAlignment="Center"/>
-                                                    </StackPanel>
+                                                        BorderThickness="1" CornerRadius="3">
+                                                    <TextBlock Text="2" FontSize="10" FontWeight="SemiBold" FontFamily="Cascadia Mono, Consolas"
+                                                               VerticalAlignment="Center" HorizontalAlignment="Center"/>
                                                 </Border>
                                             </Grid>
 
@@ -298,12 +303,18 @@
                                                 <DockPanel>
                                                     <Border DockPanel.Dock="Right" Style="{StaticResource SegmentContainerStyle}">
                                                         <StackPanel Orientation="Horizontal">
-                                                            <RadioButton Style="{StaticResource SegmentedButtonStyle}" Content="Left" Width="56"
+                                                            <RadioButton Style="{StaticResource SegmentedButtonStyle}" Content="Left" Width="48"
                                                                          GroupName="Side" IsChecked="{Binding IsPositionLeft, Mode=OneWay}"
                                                                          Command="{Binding SetPositionCommand}" CommandParameter="Left"/>
-                                                            <RadioButton Style="{StaticResource SegmentedButtonStyle}" Content="Right" Width="56"
+                                                            <RadioButton Style="{StaticResource SegmentedButtonStyle}" Content="Right" Width="50"
                                                                          GroupName="Side" IsChecked="{Binding IsPositionRight, Mode=OneWay}"
                                                                          Command="{Binding SetPositionCommand}" CommandParameter="Right"/>
+                                                            <RadioButton Style="{StaticResource SegmentedButtonStyle}" Content="Up" Width="44"
+                                                                         GroupName="Side" IsChecked="{Binding IsPositionTop, Mode=OneWay}"
+                                                                         Command="{Binding SetPositionCommand}" CommandParameter="Top"/>
+                                                            <RadioButton Style="{StaticResource SegmentedButtonStyle}" Content="Down" Width="50"
+                                                                         GroupName="Side" IsChecked="{Binding IsPositionBottom, Mode=OneWay}"
+                                                                         Command="{Binding SetPositionCommand}" CommandParameter="Bottom"/>
                                                         </StackPanel>
                                                     </Border>
                                                     <StackPanel VerticalAlignment="Center" Margin="0,0,12,0">

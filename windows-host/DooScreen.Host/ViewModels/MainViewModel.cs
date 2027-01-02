@@ -1,4 +1,4 @@
-using System.Collections.ObjectModel;
+    using System.Collections.ObjectModel;
 using System.Diagnostics;
 using System.Windows;
 using System.Windows.Threading;
@@ -55,13 +55,27 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
     [ObservableProperty] private string _pairingCodeFormatted = string.Empty;
     [ObservableProperty] private string _pairedDevicesSummary = "No phones paired yet.";
 
-    // Position (real Windows monitor placement)
+    // Position (real Windows monitor placement: Left, Right, Top, Bottom)
     [ObservableProperty] private DisplayPosition _phonePosition = DisplayPosition.Right;
     [ObservableProperty] private string _positionSummary = "Phone sits to the right of your laptop.";
     public bool IsPositionLeft => PhonePosition == DisplayPosition.Left;
     public bool IsPositionRight => PhonePosition == DisplayPosition.Right;
-    public int PhoneBoxColumn => PhonePosition == DisplayPosition.Left ? 0 : 2;
-    public int LaptopBoxColumn => PhonePosition == DisplayPosition.Left ? 2 : 0;
+    public bool IsPositionTop => PhonePosition == DisplayPosition.Top;
+    public bool IsPositionBottom => PhonePosition == DisplayPosition.Bottom;
+    public int PhoneBoxRow => PhonePosition switch
+    {
+        DisplayPosition.Top => 0,
+        DisplayPosition.Bottom => 2,
+        _ => 1
+    };
+    public int PhoneBoxColumn => PhonePosition switch
+    {
+        DisplayPosition.Left => 0,
+        DisplayPosition.Right => 2,
+        _ => 1
+    };
+    public double PhoneBoxWidth => PhonePosition is DisplayPosition.Top or DisplayPosition.Bottom ? 56 : 38;
+    public double PhoneBoxHeight => PhonePosition is DisplayPosition.Top or DisplayPosition.Bottom ? 20 : 28;
 
     // Practical upfront toggles
     [ObservableProperty] private bool _showTaskbarOnPhone;
@@ -199,11 +213,19 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
     {
         OnPropertyChanged(nameof(IsPositionLeft));
         OnPropertyChanged(nameof(IsPositionRight));
+        OnPropertyChanged(nameof(IsPositionTop));
+        OnPropertyChanged(nameof(IsPositionBottom));
+        OnPropertyChanged(nameof(PhoneBoxRow));
         OnPropertyChanged(nameof(PhoneBoxColumn));
-        OnPropertyChanged(nameof(LaptopBoxColumn));
-        PositionSummary = value == DisplayPosition.Left
-            ? "Phone sits to the left of your laptop."
-            : "Phone sits to the right of your laptop.";
+        OnPropertyChanged(nameof(PhoneBoxWidth));
+        OnPropertyChanged(nameof(PhoneBoxHeight));
+        PositionSummary = value switch
+        {
+            DisplayPosition.Left => "Phone sits to the left of your laptop.",
+            DisplayPosition.Top => "Phone sits above your laptop.",
+            DisplayPosition.Bottom => "Phone sits below your laptop.",
+            _ => "Phone sits to the right of your laptop."
+        };
     }
 
     partial void OnTargetFpsCapChanged(int value)
@@ -386,9 +408,13 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
     [RelayCommand]
     private void SetPosition(string side)
     {
-        var pos = string.Equals(side, "Left", StringComparison.OrdinalIgnoreCase)
-            ? DisplayPosition.Left
-            : DisplayPosition.Right;
+        var pos = side.ToLowerInvariant() switch
+        {
+            "left" => DisplayPosition.Left,
+            "top" or "up" => DisplayPosition.Top,
+            "bottom" or "down" => DisplayPosition.Bottom,
+            _ => DisplayPosition.Right
+        };
         PhonePosition = pos;
         var (_, msg) = _orchestrator.SetPhonePosition(pos);
         ActionFeedback = msg;
@@ -697,7 +723,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
                 DisplaySummary = $"{vm.Width} × {vm.Height} · {vm.RefreshRateHz} Hz";
                 var primary = topo.Monitors.FirstOrDefault(m => m.IsPrimary);
                 if (primary is not null)
-                    PhonePosition = vm.Left < primary.Left ? DisplayPosition.Left : DisplayPosition.Right;
+                    PhonePosition = DooScreen.DisplayDriver.WindowsCcdDisplayManager.InferRelativePosition(primary, vm);
             }
             else
             {
